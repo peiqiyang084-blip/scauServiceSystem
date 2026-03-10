@@ -59,10 +59,10 @@ public class AutoFillAspect {
         if (operationtype == OperationType.INSERT) {
             //给四个公共字段进行赋值
             try {
-                Method setCreateTime = entity.getClass().getDeclaredMethod("SET_CREATE_TIME", LocalDateTime.class);
-                Method setCreateUser = entity.getClass().getDeclaredMethod(" SET_CREATE_USER", Long.class);
-                Method setUpdateTime = entity.getClass().getDeclaredMethod("SET_UPDATE_TIME", LocalDateTime.class);
-                Method setUpdateUser = entity.getClass().getDeclaredMethod("SET_UPDATE_USER", Long.class);
+                Method setCreateTime = entity.getClass().getDeclaredMethod("setCreateTime", LocalDateTime.class);
+                Method setCreateUser = entity.getClass().getDeclaredMethod("setCreateUser", Long.class);
+                Method setUpdateTime = entity.getClass().getDeclaredMethod("setUpdateTime", LocalDateTime.class);
+                Method setUpdateUser = entity.getClass().getDeclaredMethod("setUpdateUser", Long.class);
 
                 //通过反射给对象属性赋值
                 setCreateTime.invoke(entity, now);
@@ -75,8 +75,8 @@ public class AutoFillAspect {
         } else if (operationtype == OperationType.UPDATE) {
             //只给两个公共字段赋值
             try {
-                Method setUpdateTime = entity.getClass().getDeclaredMethod("SET_UPDATE_TIME", LocalDateTime.class);
-                Method setUpdateUser = entity.getClass().getDeclaredMethod("SET_UPDATE_USER", Long.class);
+                Method setUpdateTime = entity.getClass().getDeclaredMethod("setUpdateTime", LocalDateTime.class);
+                Method setUpdateUser = entity.getClass().getDeclaredMethod("setUpdateUser", Long.class);
 
                 //通过反射给对象属性赋值
                 setUpdateTime.invoke(entity, now);
