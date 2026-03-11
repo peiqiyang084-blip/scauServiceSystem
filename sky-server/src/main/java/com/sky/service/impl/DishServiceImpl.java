@@ -9,6 +9,7 @@ import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
 import com.sky.mapper.DishFlavorMapper;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -44,11 +46,11 @@ public class DishServiceImpl implements DishService {
         Dish dish = new Dish();
 
         BeanUtils.copyProperties(dishDTO, dish);
-        //1.向菜品表插插入1条数据
+        //1.向菜品表插插入 1 条数据
         dishMapper.insert(dish);
-        //获取insert语句生成的主键值
+        //获取 insert 语句生成的主键值
         Long dishId = dish.getId();
-        //2.向口味表插入n条数据
+        //2.向口味表插入 n 条数据
         List<DishFlavor> flavors = dishDTO.getFlavors();
         if(flavors != null && flavors.size() > 0){
             flavors.forEach(dishFlavor -> dishFlavor.setDishId(dishId));
@@ -84,15 +86,80 @@ public class DishServiceImpl implements DishService {
             throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         }
 
-        //删除菜品表中的数据
+        /*删除菜品表中的数据
         for (Long id : ids) {
             dishMapper.deleteById(id);
             //删除口味表中的数据
             dishFlavorMapper.deleteByDishId(id);
         }
+        */
+
+        //根据菜品 id 集合批量删除菜品
+        dishMapper.deleteByIds(ids);
+        //根据菜品 id 集合批量删除口味数据
+        dishFlavorMapper.deleteByDishIds(ids);
 
 
+    }
 
+    /**
+     * 根据 id 查询菜品和对应的口味数据
+     * @param id
+     * @return
+     */
+    public DishVO getByIdWithFlavor(Long id){
+        //根据 id 查询菜品数据
+        Dish dish = dishMapper.getById(id);
+        //根据菜品查询口味数据
+        List<DishFlavor> dishFlavors = dishFlavorMapper.getByDishId(id);
+        //把查到的数据封装到 VO
+        DishVO dishVO = new DishVO();
+        BeanUtils.copyProperties(dish,dishVO);
+        dishVO.setFlavors(dishFlavors);
+        return dishVO;
+    }
 
+    /**
+     * 根据 id 修改菜品和对应的口味
+     * @param dishDTO
+     */
+    public void updateWithFlavor(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+
+        //修改菜品表基本信息
+        dishMapper.update(dish);
+        //删除原有口味数据
+        dishFlavorMapper.deleteByDishId(dishDTO.getId());
+        //重新插入口味数据
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if(flavors != null && flavors.size() > 0){
+            flavors.forEach(dishFlavor -> dishFlavor.setDishId(dishDTO.getId()));
+            dishFlavorMapper.inertBatch(flavors);
+        }
+    }
+
+    /**
+     * 设置菜品起售停售状态
+     * @param status
+     * @param id
+     */
+    @Transactional
+    public void startOrStop(Integer status, Long id) {
+        // 如果启用菜品，需要先检查是否关联了套餐
+        if (status == StatusConstant.ENABLE) {
+            // 检查是否关联了套餐
+            List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(Arrays.asList(id));
+            if (setmealIds != null && !setmealIds.isEmpty()) {
+                throw new SetmealEnableFailedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+            }
+        }
+
+        // 更新菜品状态
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
     }
 }

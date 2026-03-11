@@ -26,4 +26,24 @@ public interface DishService {
      * @param ids
      */
     void deleteBatch(List<Long> ids);
+
+    /**
+     * 根据 id 查询菜品和对应的口味数据
+     * @param id
+     * @return
+     */
+    com.sky.vo.DishVO getByIdWithFlavor(Long id);
+
+    /**
+     * 根据 id 修改菜品和对应的口味
+     * @param dishDTO
+     */
+    void updateWithFlavor(DishDTO dishDTO);
+
+    /**
+     * 设置菜品起售停售状态
+     * @param status
+     * @param id
+     */
+    void startOrStop(Integer status, Long id);
 }

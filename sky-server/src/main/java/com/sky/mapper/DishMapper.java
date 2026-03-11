@@ -9,12 +9,13 @@ import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface DishMapper {
 
     /**
-     * 根据分类id查询菜品数量
+     * 根据分类 id 查询菜品数量
      * @param categoryId
      * @return
      */
@@ -44,9 +45,22 @@ public interface DishMapper {
     Dish getById(Long id);
 
     /**
-     * 根据id删除菜品数据
+     * 根据 id 删除菜品数据
      * @param id
      */
     @Delete("delete from dish where id = #{id}")
     void deleteById(Long id);
+
+    /**
+     * 根据 id 动态修改菜品
+     * @param dish
+     */
+    @AutoFill(value = OperationType.UPDATE)
+    void update(Dish dish);
+
+    /**
+     * 根据菜品 id 集合批量删除
+     * @param ids
+     */
+    void deleteByIds(java.util.List<Long> ids);
 }
