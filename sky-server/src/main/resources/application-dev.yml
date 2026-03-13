@@ -11,3 +11,7 @@ sky:
     access-key-id: LTAI5tLvHfVmRq1JzFAr8Tr8
     access-key-secret: hQ3T5EMnsg7SGFIRPbxpz4X9RBpNgp
     bucket-name: pei-takeou
+  redis:
+      host: localhost
+      port: 6379
+      database: 0
