@@ -109,4 +109,13 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         
         return list;
     }
+
+    /**
+     * 清空购物车
+     */
+    public void cleanShoppingCart() {
+        Long userId = BaseContext.getCurrentId();
+        log.info("清空用户 {} 的购物车", userId);
+        shoppingCartMapper.deleteByUserId(userId);
+    }
 }
