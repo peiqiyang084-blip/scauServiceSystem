@@ -11,29 +11,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 /**
- * 管理端订单管理
+ * 订单管理
  */
 @RestController("adminOrderController")
 @RequestMapping("/admin/order")
-@Api(tags = "管理端订单相关接口")
 @Slf4j
+@Api(tags = "订单管理接口")
 public class OrderController {
-
     @Autowired
     private OrderService orderService;
-
     /**
      * 订单搜索
+     *
      * @param ordersPageQueryDTO
      * @return
      */
     @GetMapping("/conditionSearch")
     @ApiOperation("订单搜索")
-    public Result<PageResult> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO){
-        log.info("订单搜索：{}",ordersPageQueryDTO);
-        PageResult pageResult = orderService.pageQuery4Admin(ordersPageQueryDTO);
+    public Result<PageResult> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        log.info("订单搜索：{}", ordersPageQueryDTO);
+        PageResult pageResult = orderService.conditionSearch(ordersPageQueryDTO);
+        log.info("订单搜索结果：{}", pageResult);
         return Result.success(pageResult);
     }
 }
+
+
