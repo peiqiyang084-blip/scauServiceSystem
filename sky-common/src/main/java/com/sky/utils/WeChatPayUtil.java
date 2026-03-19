@@ -44,7 +44,11 @@ public class WeChatPayUtil {
     @Autowired
     private WeChatProperties weChatProperties;
     
-    private boolean isSimulationMode() {
+    /**
+     * 判断是否为模拟支付模式
+     * @return
+     */
+    public boolean isSimulationMode() {
         return weChatProperties.getMchid() == null || 
                weChatProperties.getMchid().isEmpty() ||
                weChatProperties.getPrivateKeyFilePath() == null ||

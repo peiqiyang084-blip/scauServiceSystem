@@ -6,6 +6,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.xiaoymin.knife4j.core.util.CollectionUtils;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersConfirmDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
@@ -21,6 +22,7 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -33,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class OrderServiceImpl implements OrderService {
 
@@ -117,8 +120,9 @@ public class OrderServiceImpl implements OrderService {
      * @param ordersPaymentDTO
      * @return
      */
+    @Transactional
     public OrderPaymentVO payment(OrdersPaymentDTO ordersPaymentDTO) throws Exception {
-        // 当前登录用户id
+        // 当前登录用户 id
         Long userId = BaseContext.getCurrentId();
         User user = userMapper.getById(userId);
 
@@ -127,11 +131,27 @@ public class OrderServiceImpl implements OrderService {
                 ordersPaymentDTO.getOrderNumber(), //商户订单号
                 new BigDecimal(0.01), //支付金额，单位 元
                 "苍穹外卖订单", //商品描述
-                user.getOpenid() //微信用户的openid
+                user.getOpenid() //微信用户的 openid
         );
 
         if (jsonObject.getString("code") != null && jsonObject.getString("code").equals("ORDERPAID")) {
             throw new OrderBusinessException("该订单已支付");
+        }
+
+        // 判断是否为模拟支付模式
+        if (weChatPayUtil.isSimulationMode()) {
+            // 模拟支付模式下，直接更新订单状态为待接单
+            Orders ordersDB = orderMapper.getByNumber(ordersPaymentDTO.getOrderNumber());
+            if (ordersDB != null && ordersDB.getStatus() == Orders.PENDING_PAYMENT) {
+                Orders orders = Orders.builder()
+                        .id(ordersDB.getId())
+                        .status(Orders.TO_BE_CONFIRMED)
+                        .payStatus(Orders.PAID)
+                        .checkoutTime(LocalDateTime.now())
+                        .build();
+                orderMapper.update(orders);
+                log.info("=== 模拟支付成功，订单状态已更新为待接单 ===");
+            }
         }
 
         OrderPaymentVO vo = jsonObject.toJavaObject(OrderPaymentVO.class);
@@ -364,5 +384,18 @@ public class OrderServiceImpl implements OrderService {
         orderStatisticsVO.setConfirmed(confirmed);
         orderStatisticsVO.setDeliveryInProgress(deliveryInProgress);
         return orderStatisticsVO;
+    }
+
+    /**
+     * 接单
+     *
+     * @param ordersConfirmDTO
+     */
+    public void confirm(OrdersConfirmDTO ordersConfirmDTO) {
+        Orders orders = Orders.builder()
+                .id(ordersConfirmDTO.getId())
+                .status(Orders.CONFIRMED)
+                .build();
+        orderMapper.update(orders);
     }
 }
