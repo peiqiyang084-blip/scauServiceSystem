@@ -43,6 +43,13 @@ public class WeChatPayUtil {
 
     @Autowired
     private WeChatProperties weChatProperties;
+    
+    private boolean isSimulationMode() {
+        return weChatProperties.getMchid() == null || 
+               weChatProperties.getMchid().isEmpty() ||
+               weChatProperties.getPrivateKeyFilePath() == null ||
+               "simulation".equals(weChatProperties.getMchid());
+    }
 
     /**
      * 获取调用微信接口的客户端工具对象
@@ -50,20 +57,27 @@ public class WeChatPayUtil {
      * @return
      */
     private CloseableHttpClient getClient() {
+        if (isSimulationMode()) {
+            return null;
+        }
+        
         PrivateKey merchantPrivateKey = null;
         try {
-            //merchantPrivateKey商户API私钥，如何加载商户API私钥请看常见问题
+            if (weChatProperties.getPrivateKeyFilePath() == null || weChatProperties.getPrivateKeyFilePath().isEmpty()) {
+                throw new RuntimeException("微信支付私钥文件路径未配置");
+            }
+            if (weChatProperties.getWeChatPayCertFilePath() == null || weChatProperties.getWeChatPayCertFilePath().isEmpty()) {
+                throw new RuntimeException("微信支付平台证书路径未配置");
+            }
+            
             merchantPrivateKey = PemUtil.loadPrivateKey(new FileInputStream(new File(weChatProperties.getPrivateKeyFilePath())));
-            //加载平台证书文件
             X509Certificate x509Certificate = PemUtil.loadCertificate(new FileInputStream(new File(weChatProperties.getWeChatPayCertFilePath())));
-            //wechatPayCertificates微信支付平台证书列表。你也可以使用后面章节提到的“定时更新平台证书功能”，而不需要关心平台证书的来龙去脉
             List<X509Certificate> wechatPayCertificates = Arrays.asList(x509Certificate);
 
             WechatPayHttpClientBuilder builder = WechatPayHttpClientBuilder.create()
                     .withMerchant(weChatProperties.getMchid(), weChatProperties.getMchSerialNo(), merchantPrivateKey)
                     .withWechatPay(wechatPayCertificates);
 
-            // 通过WechatPayHttpClientBuilder构造的HttpClient，会自动的处理签名和验签
             CloseableHttpClient httpClient = builder.build();
             return httpClient;
         } catch (FileNotFoundException e) {
@@ -80,6 +94,10 @@ public class WeChatPayUtil {
      * @return
      */
     private String post(String url, String body) throws Exception {
+        if (isSimulationMode()) {
+            return simulatePost(url, body);
+        }
+        
         CloseableHttpClient httpClient = getClient();
 
         HttpPost httpPost = new HttpPost(url);
@@ -164,9 +182,11 @@ public class WeChatPayUtil {
      * @return
      */
     public JSONObject pay(String orderNum, BigDecimal total, String description, String openid) throws Exception {
-        //统一下单，生成预支付交易单
+        if (isSimulationMode()) {
+            return simulatePay(orderNum, total, description, openid);
+        }
+        
         String bodyAsString = jsapi(orderNum, total, description, openid);
-        //解析返回结果
         JSONObject jsonObject = JSON.parseObject(bodyAsString);
         System.out.println(jsonObject);
 
@@ -179,7 +199,6 @@ public class WeChatPayUtil {
             list.add(timeStamp);
             list.add(nonceStr);
             list.add("prepay_id=" + prepayId);
-            //二次签名，调起支付需要重新签名
             StringBuilder stringBuilder = new StringBuilder();
             for (Object o : list) {
                 stringBuilder.append(o).append("\n");
@@ -192,7 +211,6 @@ public class WeChatPayUtil {
             signature.update(message);
             String packageSign = Base64.getEncoder().encodeToString(signature.sign());
 
-            //构造数据给微信小程序，用于调起微信支付
             JSONObject jo = new JSONObject();
             jo.put("timeStamp", timeStamp);
             jo.put("nonceStr", nonceStr);
@@ -203,6 +221,27 @@ public class WeChatPayUtil {
             return jo;
         }
         return jsonObject;
+    }
+    
+    private JSONObject simulatePay(String orderNum, BigDecimal total, String description, String openid) {
+        System.out.println("=== 模拟支付 ===");
+        System.out.println("订单号：" + orderNum);
+        System.out.println("金额：" + total);
+        System.out.println("描述：" + description);
+        System.out.println("用户 openid: " + openid);
+        
+        String timeStamp = String.valueOf(System.currentTimeMillis() / 1000);
+        String nonceStr = RandomStringUtils.randomNumeric(32);
+        
+        JSONObject jo = new JSONObject();
+        jo.put("timeStamp", timeStamp);
+        jo.put("nonceStr", nonceStr);
+        jo.put("package", "prepay_id=simulated_prepay_id_" + orderNum);
+        jo.put("signType", "RSA");
+        jo.put("paySign", "simulated_sign_" + nonceStr);
+        
+        System.out.println("模拟支付成功!");
+        return jo;
     }
 
     /**
@@ -231,5 +270,30 @@ public class WeChatPayUtil {
 
         //调用申请退款接口
         return post(REFUNDS, body);
+    }
+    
+    private String simulatePost(String url, String body) {
+        JSONObject jsonObject = JSON.parseObject(body);
+        String outTradeNo = jsonObject.getString("out_trade_no");
+        
+        if (url.contains("/refund/")) {
+            JSONObject result = new JSONObject();
+            result.put("out_trade_no", outTradeNo);
+            result.put("out_refund_no", jsonObject.getString("out_refund_no"));
+            result.put("status", "SUCCESS");
+            return result.toJSONString();
+        } else {
+            JSONObject result = new JSONObject();
+            result.put("code", "SUCCESS");
+            result.put("message", "模拟支付成功");
+            result.put("prepay_id", "simulated_prepay_id_" + System.currentTimeMillis());
+            return result.toJSONString();
+        }
+    }
+    
+    private String simulateGet(String url) {
+        JSONObject result = new JSONObject();
+        result.put("code", "SUCCESS");
+        return result.toJSONString();
     }
 }

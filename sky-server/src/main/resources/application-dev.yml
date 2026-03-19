@@ -18,3 +18,4 @@ sky:
   wechat:
     appid: wxeb3547a5b28b3aef
     secret: 9a62bcf5b2c5a8f527ca5c4220e817bb
+    mchid: simulation
