@@ -19,3 +19,34 @@ sky:
     appid: wxeb3547a5b28b3aef
     secret: 9a62bcf5b2c5a8f527ca5c4220e817bb
     mchid: simulation
+  shop:
+    address: 广东省广州市天河区五山路 483 号
+  baidu:
+    ak: BCagUDoIWj92aZcZL4SJqL9phPUIQjbr
+
+# Druid 连接池配置
+spring:
+  datasource:
+    druid:
+      # 初始连接数
+      initial-size: 5
+      # 最小连接池数量
+      min-idle: 10
+      # 最大连接池数量
+      max-active: 20
+      # 获取连接等待超时的时间
+      max-wait: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      time-between-eviction-runs-millis: 60000
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      min-evictable-idle-time-millis: 300000
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      max-evictable-idle-time-millis: 900000
+      # 配置检测连接是否有效
+      validation-query: SELECT 1
+      # 建议配置为 true，不影响性能，并且保证安全性
+      test-while-idle: true
+      # 申请连接的时候检测，如果空闲时间大于 timeBetweenEvictionRunsMillis，执行 validationQuery 检测连接是否有效
+      test-on-borrow: false
+      # 归还连接的时候检测
+      test-on-return: false
