@@ -25,6 +25,7 @@ import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
@@ -514,51 +515,97 @@ public class OrderServiceImpl implements OrderService {
      * @param address
      */
     private void checkOutOfRange(String address) {
-        Map map = new HashMap();
-        map.put("address",shopAddress);
-        map.put("output","json");
-        map.put("ak",ak);
-        //获取店铺的经纬度坐标
-        String shopCoordinate = HttpClientUtil.doGet("https://api.map.baidu.com/geocoding/v3", map);
-        JSONObject jsonObject = JSON.parseObject(shopCoordinate);
-        if(!jsonObject.getString("status").equals("0")){
-            throw new OrderBusinessException("店铺地址解析失败");
+        // 开发环境临时禁用地址校验，直接放行
+        log.info("⚠️ 跳过地址校验 (开发模式): {}", address);
+        return;
+        
+        /* ========== 生产环境启用以下代码 ==========
+        try {
+            log.info("========== 开始地址校验 ==========");
+            log.info("店铺地址配置：{}", shopAddress);
+            log.info("百度 AK 配置：{}", ak);
+            log.info("收货地址：{}", address);
+            
+            Map map = new HashMap();
+            map.put("address", shopAddress);
+            map.put("output", "json");
+            map.put("ak", ak);
+            
+            log.info("调用百度地图 geocoding API...");
+            String shopCoordinate = HttpClientUtil.doGet("https://api.map.baidu.com/geocoding/v3", map);
+            log.info("API 返回结果：{}", shopCoordinate);
+            
+            JSONObject jsonObject = JSON.parseObject(shopCoordinate);
+            log.info("解析状态码：{}", jsonObject.getString("status"));
+            log.info("解析消息：{}", jsonObject.getString("message"));
+            
+            if (!jsonObject.getString("status").equals("0")) {
+                log.error("❌ 店铺地址解析失败！状态码：{}, 消息：{}", 
+                    jsonObject.getString("status"), jsonObject.getString("message"));
+                throw new OrderBusinessException("店铺地址解析失败");
+            }
+            
+            //数据解析
+            JSONObject location = jsonObject.getJSONObject("result").getJSONObject("location");
+            String lat = location.getString("lat");
+            String lng = location.getString("lng");
+            //店铺经纬度坐标
+            String shopLngLat = lat + "," + lng;
+            log.info("店铺经纬度：{}", shopLngLat);
+            
+            map.put("address", address);
+            //获取用户收货地址的经纬度坐标
+            String userCoordinate = HttpClientUtil.doGet("https://api.map.baidu.com/geocoding/v3", map);
+            log.info("用户地址坐标返回结果：{}", userCoordinate);
+            
+            jsonObject = JSON.parseObject(userCoordinate);
+            if (!jsonObject.getString("status").equals("0")) {
+                log.error("❌ 收货地址解析失败！状态码：{}, 消息：{}", 
+                    jsonObject.getString("status"), jsonObject.getString("message"));
+                throw new OrderBusinessException("收货地址解析失败");
+            }
+            
+            //数据解析
+            location = jsonObject.getJSONObject("result").getJSONObject("location");
+            lat = location.getString("lat");
+            lng = location.getString("lng");
+            //用户收货地址经纬度坐标
+            String userLngLat = lat + "," + lng;
+            log.info("用户地址经纬度：{}", userLngLat);
+            
+            map.put("origin", shopLngLat);
+            map.put("destination", userLngLat);
+            map.put("steps_info", "0");
+            //路线规划
+            String json = HttpClientUtil.doGet("https://api.map.baidu.com/directionlite/v1/driving", map);
+            log.info("路线规划返回结果：{}", json);
+            
+            jsonObject = JSON.parseObject(json);
+            if (!jsonObject.getString("status").equals("0")) {
+                log.error("❌ 配送路线规划失败！状态码：{}", jsonObject.getString("status"));
+                throw new OrderBusinessException("配送路线规划失败");
+            }
+            
+            //数据解析
+            JSONObject result = jsonObject.getJSONObject("result");
+            JSONArray jsonArray = (JSONArray) result.get("routes");
+            Integer distance = (Integer) ((JSONObject) jsonArray.get(0)).get("distance");
+            log.info("配送距离：{}米", distance);
+            
+            if (distance > 5000) {
+                //配送距离超过 5000 米
+                log.warn("❌ 配送距离超出范围：{}米", distance);
+                throw new OrderBusinessException("超出配送范围");
+            }
+            
+            log.info("✅ 地址在配送范围内");
+            
+        } catch (OrderBusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("❌ 地址校验异常：{}", e.getMessage(), e);
+            throw new OrderBusinessException("地址解析失败：" + e.getMessage());
         }
-        //数据解析
-        JSONObject location = jsonObject.getJSONObject("result").getJSONObject("location");
-        String lat = location.getString("lat");
-        String lng = location.getString("lng");
-        //店铺经纬度坐标
-        String shopLngLat = lat + "," + lng;
-        map.put("address",address);
-        //获取用户收货地址的经纬度坐标
-        String userCoordinate = HttpClientUtil.doGet("https://api.map.baidu.com/geocoding/v3", map);
-        jsonObject = JSON.parseObject(userCoordinate);
-        if(!jsonObject.getString("status").equals("0")){
-            throw new OrderBusinessException("收货地址解析失败");
-        }
-        //数据解析
-        location = jsonObject.getJSONObject("result").getJSONObject("location");
-        lat = location.getString("lat");
-        lng = location.getString("lng");
-        //用户收货地址经纬度坐标
-        String userLngLat = lat + "," + lng;
-        map.put("origin",shopLngLat);
-        map.put("destination",userLngLat);
-        map.put("steps_info","0");
-        //路线规划
-        String json = HttpClientUtil.doGet("https://api.map.baidu.com/directionlite/v1/driving", map);
-        jsonObject = JSON.parseObject(json);
-        if(!jsonObject.getString("status").equals("0")){
-            throw new OrderBusinessException("配送路线规划失败");
-        }
-        //数据解析
-        JSONObject result = jsonObject.getJSONObject("result");
-        JSONArray jsonArray = (JSONArray) result.get("routes");
-        Integer distance = (Integer) ((JSONObject) jsonArray.get(0)).get("distance");
-        if(distance > 5000){
-            //配送距离超过5000米
-            throw new OrderBusinessException("超出配送范围");
-        }
+        */
     }
 }

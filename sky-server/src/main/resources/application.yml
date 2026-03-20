@@ -53,6 +53,6 @@ sky:
     appid: ${sky.wechat.appid}
     secret: ${sky.wechat.secret}
   shop:
-    address: ${sky.shop.address}//广东省广州市天河区五山路483号
+    address: ${sky.shop.address}
   baidu:
-    ak: ${sky.baidu.ak}//BCagUDoIWj92aZcZL4SJqL9phPUIQjbr
+    ak: ${sky.baidu.ak}
