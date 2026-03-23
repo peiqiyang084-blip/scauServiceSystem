@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.xiaoymin.knife4j.core.util.CollectionUtils;
+import com.sky.WebSocket.WebSocketServer;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
 import com.sky.dto.*;
@@ -55,6 +56,8 @@ public class OrderServiceImpl implements OrderService {
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     @Value("${sky.shop.address}")
     private String shopAddress;
@@ -142,7 +145,7 @@ public class OrderServiceImpl implements OrderService {
         JSONObject jsonObject = weChatPayUtil.pay(
                 ordersPaymentDTO.getOrderNumber(), //商户订单号
                 new BigDecimal(0.01), //支付金额，单位 元
-                "苍穹外卖订单", //商品描述
+                "跑腿订单", //商品描述
                 user.getOpenid() //微信用户的 openid
         );
 
@@ -163,6 +166,16 @@ public class OrderServiceImpl implements OrderService {
                         .build();
                 orderMapper.update(orders);
                 log.info("=== 模拟支付成功，订单状态已更新为待接单 ===");
+                
+                //通过 websocket 向客户端推送消息
+                Map map = new HashMap();
+                map.put("type", 1);//1 表示来单提醒
+                map.put("orderId", ordersDB.getId());
+                map.put("content", "您有新的跑腿订单，订单号：" + ordersPaymentDTO.getOrderNumber() + "，请及时处理");
+                
+                String json = JSON.toJSONString(map);
+                webSocketServer.sendToAllClient(json);
+                log.info("=== 已通过 WebSocket 推送来单提醒 ===");
             }
         }
 
@@ -191,6 +204,15 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        //通过 websocket 向客户端推送消息
+        Map map = new HashMap();
+        map.put("type", 1);//1 表示来单提醒
+        map.put("orderId", ordersDB.getId());
+        map.put("content", "您有新的外卖订单，订单号：" + outTradeNo + "，请及时处理");
+
+        String json = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(json);
     }
 
     /**
@@ -517,7 +539,6 @@ public class OrderServiceImpl implements OrderService {
     private void checkOutOfRange(String address) {
         // 开发环境临时禁用地址校验，直接放行
         log.info("⚠️ 跳过地址校验 (开发模式): {}", address);
-        return;
         
         /* ========== 生产环境启用以下代码 ==========
         try {
