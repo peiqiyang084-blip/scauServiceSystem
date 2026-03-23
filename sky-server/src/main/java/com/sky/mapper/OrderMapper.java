@@ -53,4 +53,10 @@ public interface OrderMapper {
 
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
     List<Orders> getByStatusAndOrderTime(Integer status, LocalDateTime orderTime);
+
+    /**
+     * 根据动态条件查询数据
+     * @param map
+     */
+    Double sumByMap(Map map);
 }
