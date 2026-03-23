@@ -116,4 +116,17 @@ public class OrderController {
         return Result.success(orderStatisticsVO);
     }
 
+    /**
+     * 客户催单
+     * @param id
+     * @return
+     */
+    @GetMapping("/reminder/{id}")
+    @ApiOperation("客户催单")
+    public Result reminder(@PathVariable("id") Long id){
+        log.info("客户催单，订单 id: {}", id);
+        orderService.reminder(id);
+        return Result.success();
+    }
+
 }
