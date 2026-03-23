@@ -65,4 +65,12 @@ public interface OrderMapper {
      * @param map
      */
     Integer countByMap(Map map);
+
+    /**
+     * 查询销量排名top10
+     * @param begin
+     * @param end
+     * @return
+     */
+    List<GoodsSalesDTO> getSalesTop10(LocalDateTime begin, LocalDateTime end);
 }
