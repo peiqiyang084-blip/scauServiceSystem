@@ -89,3 +89,4 @@ public interface DishMapper {
      */
     Integer countByMap(Map map);
 }
+

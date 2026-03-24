@@ -6,14 +6,19 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkspaceService;
+import com.sky.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -33,6 +38,8 @@ public class ReportServiceImpl implements ReportService {
     private OrderMapper orderMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private WorkspaceService  workspaceService;
     /**
      * 统计一定时间内的营业额
      * @param begin
@@ -196,5 +203,79 @@ public class ReportServiceImpl implements ReportService {
                 .nameList(nameList)
                 .numberList(numberList)
                 .build();
+    }
+
+    /**
+     * 导出营业数据
+     * @param response
+     */
+    public void exportBusinessData(HttpServletResponse response) {
+
+        //1.查询数据库获取最近30天数据
+        LocalDate begin = LocalDate.now().minusDays(30);
+        LocalDate end = LocalDate.now().minusDays(1);
+
+        BusinessDataVO businessDataVO = workspaceService
+                .getBusinessData(LocalDateTime.of(begin, LocalTime.MIN), LocalDateTime.of(end, LocalTime.MAX));
+
+        //2.通过 POI 写入 excel
+        InputStream in = this.getClass().getResourceAsStream("/template/dataTemplate.xlsx");
+        
+        if (in == null) {
+            throw new RuntimeException("未找到 Excel 模板文件：template/dataTemplate.xlsx");
+        }
+
+        try {
+            XSSFWorkbook workbook = new XSSFWorkbook(in);
+            XSSFSheet sheet = workbook.getSheetAt(0);
+
+            //在第二行填充时间数据
+            sheet.getRow(1).getCell(1).setCellValue("统计时间：" + begin + "至" + end);
+
+            //在（4，3）写入营业额数据
+            sheet.getRow(3).getCell(2).setCellValue(businessDataVO.getTurnover());
+
+            //在（4，5）写入订单完成率
+            sheet.getRow(3).getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
+
+            //在（4，7）写入新用户数量
+            sheet.getRow(3).getCell(6).setCellValue(businessDataVO.getNewUsers());
+
+            //获取第五行
+            XSSFRow row = sheet.getRow(4);
+            //在（5，3）写入有效订单数
+            row.getCell(2).setCellValue(businessDataVO.getValidOrderCount());
+            //在（5，5）写入平均客单价=营业额/有效订单数
+            row.getCell(4).setCellValue(businessDataVO.getUnitPrice());
+
+
+            //明细数据
+            for(int i=0;i<30;i++){
+                LocalDate date = begin.plusDays(i);
+
+                BusinessDataVO businessData = workspaceService
+                        .getBusinessData(LocalDateTime.of(date, LocalTime.MIN)
+                                , LocalDateTime.of(date, LocalTime.MAX));
+
+                row = sheet.getRow(i+7);
+                row.getCell(1).setCellValue(date.toString());
+                row.getCell(2).setCellValue(businessData.getTurnover());
+                row.getCell(3).setCellValue(businessData.getValidOrderCount());
+                row.getCell(4).setCellValue(businessData.getOrderCompletionRate());
+                row.getCell(5).setCellValue(businessData.getUnitPrice());
+                row.getCell(6).setCellValue(businessData.getNewUsers());
+            }
+
+            //3.通过输出流下载excel
+            ServletOutputStream out = response.getOutputStream();
+            workbook.write(out);
+
+            out.close();
+            workbook.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
     }
 }
