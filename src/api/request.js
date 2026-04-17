@@ -40,7 +40,18 @@ request.interceptors.response.use(
     }
   },
   error => {
-    ElMessage.error(error.message || '网络错误')
+    if (error.response && error.response.status === 401) {
+      const userStore = useUserStore()
+      userStore.logout()
+      router.push('/login')
+      ElMessage.error('登录过期，请重新登录')
+    } else if (error.response && error.response.status === 500) {
+      ElMessage.error('服务器内部错误，请稍后重试')
+    } else if (error.response && error.response.status === 404) {
+      ElMessage.error('请求的资源不存在')
+    } else {
+      ElMessage.error(error.message || '网络错误')
+    }
     return Promise.reject(error)
   }
 )

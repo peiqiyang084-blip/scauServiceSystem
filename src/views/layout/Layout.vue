@@ -61,15 +61,8 @@
     <el-container>
       <el-header class="header">
         <div class="header-right">
-          <span class="username">{{ userStore.userInfo?.name }}</span>
-          <el-dropdown @command="handleCommand">
-            <el-icon class="avatar"><UserFilled /></el-icon>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+          <span class="admin-label">系统管理员</span>
+          <el-button type="primary" @click="handleLogout">退出登录</el-button>
         </div>
       </el-header>
       
@@ -92,17 +85,15 @@ const userStore = useUserStore()
 
 const activeMenu = computed(() => route.path)
 
-const handleCommand = (command) => {
-  if (command === 'logout') {
-    ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }).then(() => {
-      userStore.logout()
-      router.push('/login')
-    })
-  }
+const handleLogout = () => {
+  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    userStore.logout()
+    router.push('/login')
+  })
 }
 </script>
 
@@ -147,6 +138,11 @@ const handleCommand = (command) => {
 
 .username {
   color: #606266;
+}
+
+.admin-label {
+  color: #606266;
+  font-weight: 500;
 }
 
 .avatar {

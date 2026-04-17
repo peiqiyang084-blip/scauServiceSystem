@@ -32,3 +32,36 @@ body {
   display: flex;
   justify-content: flex-end;
 }
+
+/* 自定义 ElMessage 样式 */
+.el-message {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-weight: 500;
+}
+
+.el-message--success {
+  background-color: #f0f9ff;
+  border-color: #67c23a;
+}
+
+.el-message--error {
+  background-color: #fef0f0;
+  border-color: #f56c6c;
+}
+
+/* 自定义 ElMessageBox 样式 */
+.el-messagebox {
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.el-messagebox__header {
+  background: linear-gradient(135deg, #409eff, #66b1ff);
+  color: #fff;
+  border-radius: 12px 12px 0 0;
+}
+
+.el-messagebox__btns {
+  padding: 10px 20px;
+}
