@@ -24,6 +24,8 @@ mybatis:
   configuration:
     #开启驼峰命名
     map-underscore-to-camel-case: true
+    # 添加日志配置查看 SQL 执行
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 logging:
   level:

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+        <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.RunnerMapper">
+
+    <!-- 插入跑腿员 -->
+    <insert id="insert" parameterType="com.sky.entity.Runner" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO runner (
+        user_id, student_no, real_name, id_card, phone, student_card_photo,
+        audit_status, audit_remark, balance, total_orders, rating,
+        status, is_available, create_time, update_time
+        ) VALUES (
+        #{userId}, #{studentNo}, #{realName}, #{idCard}, #{phone}, #{studentCardPhoto},
+        #{auditStatus}, #{auditRemark}, #{balance}, #{totalOrders}, #{rating},
+        #{status}, #{isAvailable}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <!-- 根据ID查询 -->
+    <select id="getById" resultType="com.sky.entity.Runner">
+        SELECT * FROM runner WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询 -->
+    <select id="getByUserId" resultType="com.sky.entity.Runner">
+        SELECT * FROM runner WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据学号查询 -->
+    <select id="getByStudentNo" resultType="com.sky.entity.Runner">
+        SELECT * FROM runner WHERE student_no = #{studentNo}
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="pageQuery" resultType="com.sky.vo.RunnerVO">
+        SELECT id, real_name as name, student_no as number, phone, audit_status, status, is_available as isAvailable, rating, create_time FROM runner
+        <where>
+            <if test="name != null and name != ''">
+                AND real_name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND audit_status = #{auditStatus}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+
+    <!-- 更新跑腿员信息 -->
+    <update id="update" parameterType="com.sky.entity.Runner">
+        UPDATE runner
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="studentCardPhoto != null">student_card_photo = #{studentCardPhoto},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="totalOrders != null">total_orders = #{totalOrders},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isAvailable != null">is_available = #{isAvailable},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新审核状态 -->
+    <update id="updateAuditStatus">
+        UPDATE runner
+        SET audit_status = #{auditStatus},
+        audit_remark = #{auditRemark},
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新账号状态 -->
+    <update id="updateStatus">
+        UPDATE runner
+        SET status = #{status},
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新可接单状态 -->
+    <update id="updateIsAvailable">
+        UPDATE runner
+        SET is_available = #{isAvailable},
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 累计订单数+1 -->
+    <update id="incrementTotalOrders">
+        UPDATE runner
+        SET total_orders = total_orders + 1,
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新余额 -->
+    <update id="updateBalance">
+        UPDATE runner
+        SET balance = #{balance},
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

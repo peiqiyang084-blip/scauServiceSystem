@@ -17,7 +17,7 @@ public class Category implements Serializable {
 
     private Long id;
 
-    //类型: 1菜品分类 2套餐分类
+    //类型: 1=快递代取 2=外卖代取 3=校园超市代购 4=小吃街代购
     private Integer type;
 
     //分类名称
