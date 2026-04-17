@@ -70,34 +70,38 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" fixed="right" width="250">
+        <el-table-column label="操作" fixed="right" width="200">
           <template #default="scope">
-            <el-button
-              v-if="scope.row.auditStatus === 0"
-              size="small"
-              type="success"
-              @click="handleAudit(scope.row, 1)"
-            >
-              通过
-            </el-button>
-            <el-button
-              v-if="scope.row.auditStatus === 0"
-              size="small"
-              type="danger"
-              @click="handleAudit(scope.row, 2)"
-            >
-              拒绝
-            </el-button>
-            <el-button size="small" type="primary" @click="handleDetail(scope.row)">
-              详情
-            </el-button>
-            <el-button
-              size="small"
-              :type="scope.row.status === 1 ? 'warning' : 'success'"
-              @click="handleToggleStatus(scope.row)"
-            >
-              {{ scope.row.status === 1 ? '禁用' : '启用' }}
-            </el-button>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div v-if="scope.row.auditStatus === 0" style="display: flex; gap: 8px;">
+                <el-button
+                  size="small"
+                  type="success"
+                  @click="handleAudit(scope.row, 1)"
+                >
+                  通过
+                </el-button>
+                <el-button
+                  size="small"
+                  type="danger"
+                  @click="handleAudit(scope.row, 2)"
+                >
+                  拒绝
+                </el-button>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <el-button size="small" type="primary" @click="handleDetail(scope.row)">
+                  详情
+                </el-button>
+                <el-button
+                  size="small"
+                  :type="scope.row.status === 1 ? 'warning' : 'success'"
+                  @click="handleToggleStatus(scope.row)"
+                >
+                  {{ scope.row.status === 1 ? '禁用' : '启用' }}
+                </el-button>
+              </div>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -170,7 +174,7 @@
           <el-descriptions-item label="评分">
             <el-rate v-model="detailForm.rating" disabled />
           </el-descriptions-item>
-          <el-descriptions-item label="余额">¥{{ detailForm.balance }}</el-descriptions-item>
+          <el-descriptions-item label="余额">{{ detailForm.balance }}</el-descriptions-item>
           <el-descriptions-item label="注册时间">{{ detailForm.createTime }}</el-descriptions-item>
         </el-descriptions>
       </el-dialog>
@@ -182,6 +186,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import { runnerApi } from '@/api/runner'
 
 const router = useRouter()
@@ -230,7 +235,7 @@ const loadRunners = async () => {
       pageSize: pagination.pageSize
     }
     const res = await runnerApi.getList(params)
-    console.log('API Response:', res.data) // 添加调试日志
+    console.log('API Response:', res.data)
     runnerList.value = res.data.records || []
     pagination.total = res.data.total || 0
   } catch (error) {
