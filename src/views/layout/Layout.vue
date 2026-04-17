@@ -27,23 +27,27 @@
           </el-menu-item>
           <el-menu-item index="/admin/category">
             <el-icon><Menu /></el-icon>
-            <span>分类管理</span>
+            <span>服务分类</span>
           </el-menu-item>
-          <el-menu-item index="/admin/dish">
+          <!-- <el-menu-item index="/admin/dish">
             <el-icon><Food /></el-icon>
             <span>菜品管理</span>
           </el-menu-item>
           <el-menu-item index="/admin/setmeal">
             <el-icon><Box /></el-icon>
             <span>套餐管理</span>
-          </el-menu-item>
+          </el-menu-item> -->
           <el-menu-item index="/admin/order">
             <el-icon><List /></el-icon>
-            <span>订单管理</span>
+            <span>传统订单</span>
           </el-menu-item>
           <el-menu-item index="/admin/service-order">
             <el-icon><Tickets /></el-icon>
             <span>服务订单</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/runner">
+            <el-icon><UserFilled /></el-icon>
+            <span>跑腿员管理</span>
           </el-menu-item>
           <el-menu-item index="/admin/report">
             <el-icon><TrendCharts /></el-icon>

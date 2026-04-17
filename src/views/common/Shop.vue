@@ -56,10 +56,26 @@ import { shopApi } from '@/api/shop'
 
 const shopStatus = ref(0)
 const shopInfo = ref({
-  name: '花农跑腿帮',
+  name: '',
   address: '',
   businessHours: ['08:00:00', '22:00:00']
 })
+
+const loadShopInfo = async () => {
+  try {
+    // 假设有 getInfo API
+    const res = await shopApi.getInfo()
+    shopInfo.value = res.data
+  } catch (error) {
+    console.error(error)
+    // 如果 API 不存在，使用默认值
+    shopInfo.value = {
+      name: '花农跑腿帮',
+      address: '广东省广州市天河区五山路 483 号',
+      businessHours: ['08:00:00', '22:00:00']
+    }
+  }
+}
 
 const loadShopStatus = async () => {
   try {
@@ -81,6 +97,7 @@ const handleStatusChange = async (value) => {
 }
 
 onMounted(() => {
+  loadShopInfo()
   loadShopStatus()
 })
 </script>

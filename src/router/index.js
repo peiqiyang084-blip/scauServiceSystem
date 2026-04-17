@@ -29,31 +29,37 @@ const routes = [
         path: 'admin/category',
         name: 'Category',
         component: () => import('@/views/admin/Category.vue'),
-        meta: { title: '分类管理', icon: 'Menu' }
+        meta: { title: '服务分类', icon: 'Menu' }
       },
-      {
-        path: 'admin/dish',
-        name: 'Dish',
-        component: () => import('@/views/admin/Dish.vue'),
-        meta: { title: '菜品管理', icon: 'Food' }
-      },
-      {
-        path: 'admin/setmeal',
-        name: 'Setmeal',
-        component: () => import('@/views/admin/Setmeal.vue'),
-        meta: { title: '套餐管理', icon: 'Box' }
-      },
+      // {
+      //   path: 'admin/dish',
+      //   name: 'Dish',
+      //   component: () => import('@/views/admin/Dish.vue'),
+      //   meta: { title: '菜品管理', icon: 'Food' }
+      // },
+      // {
+      //   path: 'admin/setmeal',
+      //   name: 'Setmeal',
+      //   component: () => import('@/views/admin/Setmeal.vue'),
+      //   meta: { title: '套餐管理', icon: 'Box' }
+      // },
       {
         path: 'admin/order',
         name: 'Order',
         component: () => import('@/views/admin/Order.vue'),
-        meta: { title: '订单管理', icon: 'List' }
+        meta: { title: '传统订单', icon: 'List' }
       },
       {
         path: 'admin/service-order',
         name: 'ServiceOrder',
         component: () => import('@/views/admin/ServiceOrder.vue'),
         meta: { title: '服务订单', icon: 'Tickets' }
+      },
+      {
+        path: 'admin/runner',
+        name: 'Runner',
+        component: () => import('@/views/admin/Runner.vue'),
+        meta: { title: '跑腿员管理', icon: 'UserFilled' }
       },
       {
         path: 'admin/report',

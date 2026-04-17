@@ -2,10 +2,10 @@
   <div class="page-container">
     <div class="search-bar">
       <el-form :inline="true" :model="searchForm">
-        <el-form-item label="分类名称">
-          <el-input v-model="searchForm.name" placeholder="请输入分类名称" clearable />
+        <el-form-item label="服务类型名称">
+          <el-input v-model="searchForm.name" placeholder="请输入服务类型名称" clearable />
         </el-form-item>
-        <el-form-item label="分类类型">
+        <el-form-item label="服务类型">
           <el-select v-model="searchForm.type" placeholder="请选择类型" clearable>
             <el-option label="快递代取" :value="1" />
             <el-option label="外卖代取" :value="2" />
@@ -29,14 +29,14 @@
     <div class="table-toolbar">
       <el-button type="primary" @click="handleAdd">
         <el-icon><Plus /></el-icon>
-        新增分类
+        新增服务类型
       </el-button>
     </div>
     
     <el-table :data="tableData" border stripe v-loading="loading">
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="name" label="分类名称" />
-      <el-table-column label="分类类型">
+      <el-table-column prop="name" label="服务类型名称" />
+      <el-table-column label="服务类型">
         <template #default="{ row }">
           <el-tag v-if="row.type === 1" type="primary">快递代取</el-tag>
           <el-tag v-else-if="row.type === 2" type="success">外卖代取</el-tag>
@@ -87,10 +87,10 @@
       @close="handleDialogClose"
     >
       <el-form :model="formData" :rules="rules" ref="formRef" label-width="100px">
-        <el-form-item label="分类名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入分类名称" />
+        <el-form-item label="服务类型名称" prop="name">
+          <el-input v-model="formData.name" placeholder="请输入服务类型名称" />
         </el-form-item>
-        <el-form-item label="分类类型" prop="type">
+        <el-form-item label="服务类型" prop="type">
           <el-select v-model="formData.type" placeholder="请选择类型" style="width: 100%">
             <el-option label="快递代取" :value="1" />
             <el-option label="外卖代取" :value="2" />
@@ -123,7 +123,7 @@ const submitLoading = ref(false)
 const tableData = ref([])
 const total = ref(0)
 const dialogVisible = ref(false)
-const dialogTitle = ref('新增分类')
+const dialogTitle = ref('新增服务类型')
 const formRef = ref(null)
 
 const searchForm = reactive({
@@ -142,8 +142,8 @@ const formData = reactive({
 })
 
 const rules = {
-  name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择分类类型', trigger: 'change' }]
+  name: [{ required: true, message: '请输入服务类型名称', trigger: 'blur' }],
+  type: [{ required: true, message: '请选择服务类型', trigger: 'change' }]
 }
 
 const loadData = async () => {
@@ -171,12 +171,12 @@ const handleReset = () => {
 }
 
 const handleAdd = () => {
-  dialogTitle.value = '新增分类'
+  dialogTitle.value = '新增服务类型'
   dialogVisible.value = true
 }
 
 const handleEdit = (row) => {
-  dialogTitle.value = '编辑分类'
+  dialogTitle.value = '编辑服务类型'
   Object.assign(formData, row)
   dialogVisible.value = true
 }
@@ -195,7 +195,7 @@ const handleToggleStatus = async (row) => {
 
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除该分类吗？', '提示', { type: 'warning' })
+    await ElMessageBox.confirm('确定要删除该服务类型吗？', '提示', { type: 'warning' })
     await categoryApi.delete(row.id)
     ElMessage.success('删除成功')
     loadData()
