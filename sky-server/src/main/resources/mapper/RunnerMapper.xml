@@ -32,7 +32,7 @@
 
     <!-- 分页查询 -->
     <select id="pageQuery" resultType="com.sky.vo.RunnerVO">
-        SELECT id, real_name as name, student_no as number, phone, audit_status, status, is_available as isAvailable, rating, create_time FROM runner
+        SELECT id, real_name as name, student_no as number, phone, audit_status, status, is_available as isAvailable, rating, total_orders as orderCount, create_time FROM runner
         <where>
             <if test="name != null and name != ''">
                 AND real_name LIKE CONCAT('%', #{name}, '%')
@@ -99,8 +99,15 @@
     <update id="updateBalance">
         UPDATE runner
         SET balance = #{balance},
-        update_time = NOW()
+            update_time = NOW()
         WHERE id = #{id}
     </update>
 
+    <!-- 查询指定年份的最大编号 -->
+    <select id="getMaxNumberByYear" resultType="java.lang.String">
+        SELECT MAX(student_no) FROM runner
+        WHERE student_no LIKE CONCAT(#{yearPrefix}, '%')
+    </select>
+
 </mapper>
+

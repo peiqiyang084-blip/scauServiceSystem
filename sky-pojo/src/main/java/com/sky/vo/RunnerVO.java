@@ -8,9 +8,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 跑腿员VO
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -35,7 +32,7 @@ public class RunnerVO implements Serializable {
 
     private BigDecimal rating;
 
+    private Integer orderCount;
+
     private LocalDateTime createTime;
 }
-
-

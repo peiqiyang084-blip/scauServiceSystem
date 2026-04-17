@@ -25,10 +25,18 @@ public class MessageConstant {
     // ... existing code ...
     public static final String ORDER_STATUS_ERROR = "订单状态错误";
     public static final String ORDER_NOT_FOUND = "订单不存在";
+    // ... existing code ...
     public static final String RUNNER_NOT_FOUND = "跑腿员不存在";
     public static final String RUNNER_AUDIT_FAILED = "跑腿员审核失败";
     public static final String RUNNER_STATUS_ERROR = "跑腿员状态错误";
+    public static final String NUMBER_ALREADY_EXISTS = "编号已存在";
+    public static final String NAME_CANNOT_BE_EMPTY = "姓名不能为空";
+    public static final String ID_CARD_INVALID = "身份证号格式不正确";
+    public static final String PHONE_INVALID = "手机号格式不正确";
+    public static final String PHOTO_REQUIRED = "请上传学生证照片";
 
 }
+
+
 
 

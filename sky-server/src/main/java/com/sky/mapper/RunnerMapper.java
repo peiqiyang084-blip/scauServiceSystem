@@ -84,10 +84,20 @@ public interface RunnerMapper {
      */
     void incrementTotalOrders(@Param("id") Long id);
 
+    // ... existing code ...
+
     /**
      * 更新余额
      * @param id
      * @param balance
      */
     void updateBalance(@Param("id") Long id, @Param("balance") BigDecimal balance);
+
+    /**
+     * 查询指定年份的最大编号
+     * @param yearPrefix 年份前缀，如 "2026"
+     * @return 最大编号，如 "20260001"
+     */
+    String getMaxNumberByYear(@Param("yearPrefix") String yearPrefix);
+
 }
