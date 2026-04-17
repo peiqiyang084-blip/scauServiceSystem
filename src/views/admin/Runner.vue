@@ -4,6 +4,12 @@
       <template #header>
         <div class="card-header">
           <span>跑腿员管理</span>
+          <div class="header-actions">
+            <el-button type="primary" @click="goAddRunner">
+              <el-icon><Plus /></el-icon>
+              添加跑腿员
+            </el-button>
+          </div>
         </div>
       </template>
 
@@ -174,9 +180,11 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { runnerApi } from '@/api/runner'
 
+const router = useRouter()
 const loading = ref(false)
 const runnerList = ref([])
 const searchForm = reactive({
@@ -286,6 +294,10 @@ const handleStatusChange = async (row) => {
     console.error(error)
     row.isAvailable = !row.isAvailable
   }
+}
+
+const goAddRunner = () => {
+  router.push('/admin/runner/add')
 }
 
 const handleToggleStatus = async (row) => {

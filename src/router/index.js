@@ -62,6 +62,12 @@ const routes = [
         meta: { title: '跑腿员管理', icon: 'UserFilled' }
       },
       {
+        path: 'admin/runner/add',
+        name: 'RunnerAdd',
+        component: () => import('@/views/admin/RunnerAdd.vue'),
+        meta: { title: '添加跑腿员', icon: 'UserFilled' }
+      },
+      {
         path: 'admin/report',
         name: 'Report',
         component: () => import('@/views/admin/Report.vue'),
