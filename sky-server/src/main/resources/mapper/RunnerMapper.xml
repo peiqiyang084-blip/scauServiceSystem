@@ -32,7 +32,7 @@
 
     <!-- 分页查询 -->
     <select id="pageQuery" resultType="com.sky.vo.RunnerVO">
-        SELECT id, real_name as name, student_no as number, phone, audit_status, status, is_available as isAvailable, rating, total_orders as orderCount, create_time FROM runner
+        SELECT id, real_name as name, student_no as studentNo, phone, audit_status, status, is_available as isAvailable, rating, total_orders as orderCount, create_time FROM runner
         <where>
             <if test="name != null and name != ''">
                 AND real_name LIKE CONCAT('%', #{name}, '%')

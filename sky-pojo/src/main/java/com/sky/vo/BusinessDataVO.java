@@ -4,26 +4,29 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.io.Serializable;
 
-/**
- * 数据概览
- */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class BusinessDataVO implements Serializable {
 
-    private Double turnover;//营业额
+    private static final long serialVersionUID = 1L;
 
-    private Integer validOrderCount;//有效订单数
+    // 营业额
+    private Double turnover;
 
-    private Double orderCompletionRate;//订单完成率
+    // 有效订单数（已完成订单）
+    private Integer validOrderCount;
 
-    private Double unitPrice;//平均客单价
+    // 订单完成率
+    private Double orderCompletionRate;
 
-    private Integer newUsers;//新增用户数
+    // 平均客单价
+    private Double unitPrice;
 
+    // 新增用户数
+    private Integer newUsers;
 }
+

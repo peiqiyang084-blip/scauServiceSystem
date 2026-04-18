@@ -4,17 +4,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.io.Serializable;
 
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class GoodsSalesDTO implements Serializable {
-    //商品名称
+
+    private static final long serialVersionUID = 1L;
+
+    // 商品名称（或服务分类名称）
     private String name;
 
-    //销量
+    // 销量（或订单数量）
     private Integer number;
 }

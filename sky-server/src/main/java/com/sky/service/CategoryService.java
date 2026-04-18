@@ -4,6 +4,7 @@ import com.sky.dto.CategoryDTO;
 import com.sky.dto.CategoryPageQueryDTO;
 import com.sky.entity.Category;
 import com.sky.result.PageResult;
+
 import java.util.List;
 
 public interface CategoryService {
@@ -34,7 +35,7 @@ public interface CategoryService {
     void update(CategoryDTO categoryDTO);
 
     /**
-     * 启用、禁用分类
+     * 启用禁用分类
      * @param status
      * @param id
      */

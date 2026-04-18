@@ -20,7 +20,7 @@ public class RunnerVO implements Serializable {
 
     private String name;
 
-    private String number;
+    private String studentNo;
 
     private String phone;
 
@@ -28,7 +28,7 @@ public class RunnerVO implements Serializable {
 
     private Integer status;
 
-    private Boolean isAvailable;
+    private Integer isAvailable;
 
     private BigDecimal rating;
 

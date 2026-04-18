@@ -48,6 +48,10 @@ public class RunnerController {
     @ApiOperation("更新跑腿员状态")
     public Result<String> updateStatus(@RequestBody RunnerStatusDTO statusDTO) {
         log.info("更新跑腿员状态：{}", statusDTO);
+        if (statusDTO.getId() == null) {
+            log.error("跑腿员ID不能为空");
+            return Result.error("跑腿员ID不能为空");
+        }
         runnerService.updateStatus(statusDTO);
         return Result.success("状态更新成功");
     }

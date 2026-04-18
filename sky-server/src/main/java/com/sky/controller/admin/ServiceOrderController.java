@@ -14,9 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 服务订单管理接口（管理端）
- */
 @RestController
 @RequestMapping("/admin/serviceOrder")
 @Api(tags = "服务订单管理接口")
@@ -26,11 +23,6 @@ public class ServiceOrderController {
     @Autowired
     private ServiceOrderService serviceOrderService;
 
-    /**
-     * 新增服务订单
-     * @param serviceOrderDTO
-     * @return
-     */
     @PostMapping
     @ApiOperation("新增服务订单")
     public Result save(@RequestBody ServiceOrderDTO serviceOrderDTO) {
@@ -39,11 +31,6 @@ public class ServiceOrderController {
         return Result.success();
     }
 
-    /**
-     * 分页查询
-     * @param serviceOrderDTO
-     * @return
-     */
     @GetMapping("/page")
     @ApiOperation("分页查询服务订单")
     public Result<PageResult> page(ServiceOrderDTO serviceOrderDTO) {
@@ -52,11 +39,6 @@ public class ServiceOrderController {
         return Result.success(pageResult);
     }
 
-    /**
-     * 批量删除订单
-     * @param ids
-     * @return
-     */
     @DeleteMapping
     @ApiOperation("批量删除服务订单")
     public Result delete(@RequestParam List<Long> ids) {
@@ -65,11 +47,6 @@ public class ServiceOrderController {
         return Result.success();
     }
 
-    /**
-     * 根据 id 查询订单
-     * @param id
-     * @return
-     */
     @GetMapping("/{id}")
     @ApiOperation("根据 id 查询服务订单")
     public Result<ServiceOrderVO> getById(@PathVariable Long id) {
@@ -78,11 +55,6 @@ public class ServiceOrderController {
         return Result.success(vo);
     }
 
-    /**
-     * 修改服务订单
-     * @param serviceOrderDTO
-     * @return
-     */
     @PutMapping
     @ApiOperation("修改服务订单")
     public Result update(@RequestBody ServiceOrderDTO serviceOrderDTO) {
@@ -91,12 +63,6 @@ public class ServiceOrderController {
         return Result.success();
     }
 
-    /**
-     * 设置订单状态
-     * @param status
-     * @param id
-     * @return
-     */
     @PostMapping("/status/{status}")
     @ApiOperation("设置订单状态")
     public Result updateStatus(@PathVariable Integer status, Long id) {
@@ -105,15 +71,26 @@ public class ServiceOrderController {
         return Result.success();
     }
 
-    /**
-     * 根据分类查询订单
-     * @param categoryId
-     * @return
-     */
     @GetMapping("/list")
     @ApiOperation("根据分类查询服务订单")
     public Result<List<ServiceOrder>> list(Long categoryId) {
         List<ServiceOrder> list = serviceOrderService.list(categoryId);
         return Result.success(list);
+    }
+
+    @PutMapping("/confirm/{id}")
+    @ApiOperation("跑腿员接单")
+    public Result confirm(@PathVariable Long id, @RequestParam Long runnerId) {
+        log.info("跑腿员接单：orderId={}, runnerId={}", id, runnerId);
+        serviceOrderService.confirmOrder(id, runnerId);
+        return Result.success();
+    }
+
+    @PutMapping("/complete/{id}")
+    @ApiOperation("完成订单")
+    public Result complete(@PathVariable Long id) {
+        log.info("完成订单：orderId={}", id);
+        serviceOrderService.completeOrder(id);
+        return Result.success();
     }
 }

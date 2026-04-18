@@ -20,7 +20,7 @@ sky:
     secret: 9a62bcf5b2c5a8f527ca5c4220e817bb
     mchid: simulation
   shop:
-    name: 苍穹外卖
+    name: 花农跑腿帮
     address: 广东省广州市天河区五山路 483 号
     business-hours: 09:00-21:00
   baidu:

@@ -15,6 +15,9 @@
         <result column="image" property="image"/>
         <result column="description" property="description"/>
         <result column="status" property="status"/>
+        <result column="runner_id" property="runnerId"/>
+        <result column="cancel_reason" property="cancelReason"/>
+        <result column="complete_time" property="completeTime"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
         <result column="create_user" property="createUser"/>
@@ -24,12 +27,12 @@
     <insert id="insert" parameterType="com.sky.entity.ServiceOrder" useGeneratedKeys="true" keyProperty="id">
         insert into `service_order`
         (order_no, category_id, service_fee, contact_name, phone, dormitory_address,
-        pickup_location, remark, image, description, status,
-        create_time, update_time, create_user, update_user)
+         pickup_location, remark, image, description, status, runner_id, cancel_reason, complete_time,
+         create_time, update_time, create_user, update_user)
         values
-        (#{orderNo}, #{categoryId}, #{serviceFee}, #{contactName}, #{phone}, #{dormitoryAddress},
-        #{pickupLocation}, #{remark}, #{image}, #{description}, #{status},
-        #{createTime}, #{updateTime}, #{createUser}, #{updateUser})
+            (#{orderNo}, #{categoryId}, #{serviceFee}, #{contactName}, #{phone}, #{dormitoryAddress},
+             #{pickupLocation}, #{remark}, #{image}, #{description}, #{status}, #{runnerId}, #{cancelReason}, #{completeTime},
+             #{createTime}, #{updateTime}, #{createUser}, #{updateUser})
     </insert>
 
     <select id="pageQuery" parameterType="com.sky.dto.ServiceOrderDTO" resultType="com.sky.vo.ServiceOrderVO">
@@ -65,6 +68,9 @@
             <if test="image != null">image = #{image},</if>
             <if test="description != null">description = #{description},</if>
             <if test="status != null">status = #{status},</if>
+            <if test="runnerId != null">runner_id = #{runnerId},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
             <if test="updateUser != null">update_user = #{updateUser}</if>
         </set>
@@ -77,6 +83,61 @@
 
     <select id="listByStatus" resultMap="ServiceOrderResultMap">
         select * from `service_order` where status = #{value}
+    </select>
+
+    <select id="countByMap" resultType="java.lang.Integer">
+        select count(id) from service_order
+        <where>
+            <if test="begin != null">
+                and create_time &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and create_time &lt;= #{end}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="sumServiceFeeByMap" resultType="java.lang.Double">
+        select sum(service_fee) from service_order
+        <where>
+            <if test="begin != null">
+                and create_time &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and create_time &lt;= #{end}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="getServiceCategoryTop10" resultType="com.sky.dto.GoodsSalesDTO">
+        select c.name as name, count(so.id) as number
+        from service_order so
+                 left join category c on so.category_id = c.id
+        where so.create_time &gt;= #{begin} and so.create_time &lt;= #{end}
+        group by c.name
+        order by number desc
+        limit 10
+    </select>
+
+    <select id="pageQuery4User" resultType="com.sky.vo.ServiceOrderVO">
+        select so.*, c.name as categoryName
+        from `service_order` so
+        left join category c on so.category_id = c.id
+        <where>
+            <if test="userId != null">
+                and so.create_user = #{userId}
+            </if>
+            <if test="status != null">
+                and so.status = #{status}
+            </if>
+        </where>
+        order by so.create_time desc
     </select>
 
 </mapper>

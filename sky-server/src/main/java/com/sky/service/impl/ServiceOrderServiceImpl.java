@@ -2,7 +2,7 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import com.sky.constant.StatusConstant;
+import com.sky.context.BaseContext;
 import com.sky.dto.ServiceOrderDTO;
 import com.sky.entity.ServiceOrder;
 import com.sky.exception.OrderNotFoundException;
@@ -14,13 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 服务订单 Service 实现
- */
 @Service
 @Slf4j
 public class ServiceOrderServiceImpl implements ServiceOrderService {
@@ -28,35 +26,24 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
     @Autowired
     private ServiceOrderMapper serviceOrderMapper;
 
-    /**
-     * 新增服务订单
-     * @param serviceOrderDTO
-     */
     public void save(ServiceOrderDTO serviceOrderDTO) {
         ServiceOrder serviceOrder = new ServiceOrder();
         BeanUtils.copyProperties(serviceOrderDTO, serviceOrder);
 
-        //设置默认状态
-        serviceOrder.setStatus(StatusConstant.ORDER_PENDING);
+        serviceOrder.setStatus(ServiceOrder.PENDING);
+        serviceOrder.setCreateTime(LocalDateTime.now());
+        serviceOrder.setUpdateTime(LocalDateTime.now());
+        serviceOrder.setCreateUser(BaseContext.getCurrentId());
 
         serviceOrderMapper.insert(serviceOrder);
     }
 
-    /**
-     * 分页查询
-     * @param serviceOrderDTO
-     * @return
-     */
     public PageResult pageQuery(ServiceOrderDTO serviceOrderDTO) {
         PageHelper.startPage(serviceOrderDTO.getPage(), serviceOrderDTO.getPageSize());
         Page<ServiceOrderVO> page = serviceOrderMapper.pageQuery(serviceOrderDTO);
         return new PageResult(page.getTotal(), page.getResult());
     }
 
-    /**
-     * 批量删除订单
-     * @param ids
-     */
     public void deleteBatch(List<Long> ids) {
         for (Long id : ids) {
             ServiceOrder order = serviceOrderMapper.getById(id);
@@ -67,11 +54,6 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         }
     }
 
-    /**
-     * 根据 id 查询订单
-     * @param id
-     * @return
-     */
     public ServiceOrderVO getById(Long id) {
         ServiceOrder order = serviceOrderMapper.getById(id);
         if (order == null) {
@@ -81,15 +63,9 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         ServiceOrderVO vo = new ServiceOrderVO();
         BeanUtils.copyProperties(order, vo);
 
-        //查询分类名称
-        //TODO 可以通过 categoryMapper 查询分类名称
         return vo;
     }
 
-    /**
-     * 修改服务订单
-     * @param serviceOrderDTO
-     */
     public void update(ServiceOrderDTO serviceOrderDTO) {
         ServiceOrder serviceOrder = new ServiceOrder();
         BeanUtils.copyProperties(serviceOrderDTO, serviceOrder);
@@ -97,11 +73,6 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         serviceOrderMapper.update(serviceOrder);
     }
 
-    /**
-     * 设置订单状态
-     * @param status
-     * @param id
-     */
     public void updateStatus(Integer status, Long id) {
         ServiceOrder serviceOrder = serviceOrderMapper.getById(id);
         if (serviceOrder == null) {
@@ -109,15 +80,79 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         }
 
         serviceOrder.setStatus(status);
+        serviceOrder.setUpdateTime(LocalDateTime.now());
         serviceOrderMapper.update(serviceOrder);
     }
 
-    /**
-     * 根据分类查询订单
-     * @param categoryId
-     * @return
-     */
     public List<ServiceOrder> list(Long categoryId) {
         return serviceOrderMapper.list(categoryId);
+    }
+
+    @Override
+    @Transactional
+    public void userCancelById(Long id, String cancelReason) {
+        ServiceOrder order = serviceOrderMapper.getById(id);
+        if (order == null) {
+            throw new OrderNotFoundException("订单不存在：" + id);
+        }
+
+        if (!order.getStatus().equals(ServiceOrder.PENDING)) {
+            throw new RuntimeException("订单状态错误，只有待接单状态才能取消");
+        }
+
+        order.setStatus(ServiceOrder.CANCELLED);
+        order.setCancelReason(cancelReason);
+        order.setUpdateTime(LocalDateTime.now());
+        order.setUpdateUser(BaseContext.getCurrentId());
+        serviceOrderMapper.update(order);
+    }
+
+    @Override
+    @Transactional
+    public void confirmOrder(Long id, Long runnerId) {
+        ServiceOrder order = serviceOrderMapper.getById(id);
+        if (order == null) {
+            throw new OrderNotFoundException("订单不存在：" + id);
+        }
+
+        if (!order.getStatus().equals(ServiceOrder.PENDING)) {
+            throw new RuntimeException("订单状态错误，只有待接单状态才能接单");
+        }
+
+        order.setStatus(ServiceOrder.ACCEPTED);
+        order.setRunnerId(runnerId);
+        order.setUpdateTime(LocalDateTime.now());
+        order.setUpdateUser(runnerId);
+        serviceOrderMapper.update(order);
+    }
+
+    @Override
+    @Transactional
+    public void completeOrder(Long id) {
+        ServiceOrder order = serviceOrderMapper.getById(id);
+        if (order == null) {
+            throw new OrderNotFoundException("订单不存在：" + id);
+        }
+
+        if (!order.getStatus().equals(ServiceOrder.ACCEPTED)) {
+            throw new RuntimeException("订单状态错误，只有进行中状态才能完成");
+        }
+
+        order.setStatus(ServiceOrder.COMPLETED);
+        order.setCompleteTime(LocalDateTime.now());
+        order.setUpdateTime(LocalDateTime.now());
+        serviceOrderMapper.update(order);
+    }
+
+    @Override
+    public PageResult pageQuery4User(Long userId, Integer status, int page, int pageSize) {
+        PageHelper.startPage(page, pageSize);
+
+        ServiceOrderDTO dto = new ServiceOrderDTO();
+        dto.setPage(page);
+        dto.setPageSize(pageSize);
+
+        Page<ServiceOrderVO> result = serviceOrderMapper.pageQuery4User(userId, status);
+        return new PageResult(result.getTotal(), result.getResult());
     }
 }

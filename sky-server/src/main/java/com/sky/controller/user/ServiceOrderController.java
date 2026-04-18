@@ -1,7 +1,9 @@
 package com.sky.controller.user;
 
+import com.sky.context.BaseContext;
 import com.sky.dto.ServiceOrderDTO;
 import com.sky.entity.ServiceOrder;
+import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.ServiceOrderService;
 import com.sky.vo.ServiceOrderVO;
@@ -12,11 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-/**
- * 服务订单接口（用户端）
- */
 @RestController("userServiceOrderController")
 @RequestMapping("/user/serviceOrder")
 @Api(tags = "用户端 - 服务订单接口")
@@ -26,11 +24,6 @@ public class ServiceOrderController {
     @Autowired
     private ServiceOrderService serviceOrderService;
 
-    /**
-     * 用户下单
-     * @param serviceOrderDTO
-     * @return
-     */
     @PostMapping
     @ApiOperation("用户下单")
     public Result save(@RequestBody ServiceOrderDTO serviceOrderDTO) {
@@ -39,17 +32,11 @@ public class ServiceOrderController {
         return Result.success();
     }
 
-    /**
-     * 根据分类查询订单
-     * @param categoryId
-     * @return
-     */
     @GetMapping("/list")
     @ApiOperation("根据分类查询服务订单")
     public Result<List<ServiceOrderVO>> list(Long categoryId) {
         List<ServiceOrder> list = serviceOrderService.list(categoryId);
-        //转换为 VO
-        List<ServiceOrderVO> voList = list.stream()
+        return Result.success(list.stream()
                 .map(order -> {
                     ServiceOrderVO vo = new ServiceOrderVO();
                     vo.setId(order.getId());
@@ -66,19 +53,33 @@ public class ServiceOrderController {
                     vo.setStatus(order.getStatus());
                     return vo;
                 })
-                .collect(Collectors.toList());
-        return Result.success(voList);
+                .collect(java.util.stream.Collectors.toList()));
     }
 
-    /**
-     * 根据 id 查询订单详情
-     * @param id
-     * @return
-     */
     @GetMapping("/{id}")
     @ApiOperation("查询订单详情")
     public Result<ServiceOrderVO> getById(@PathVariable Long id) {
         ServiceOrderVO vo = serviceOrderService.getById(id);
         return Result.success(vo);
+    }
+
+    @PutMapping("/cancel/{id}")
+    @ApiOperation("用户取消订单")
+    public Result cancel(@PathVariable Long id, @RequestParam String cancelReason) {
+        log.info("用户取消订单：id={}, reason={}", id, cancelReason);
+        serviceOrderService.userCancelById(id, cancelReason);
+        return Result.success();
+    }
+
+    @GetMapping("/historyOrders")
+    @ApiOperation("历史订单查询")
+    public Result<PageResult> historyOrders(
+            @RequestParam(required = false) Integer status,
+            @RequestParam int page,
+            @RequestParam int pageSize) {
+        Long userId = BaseContext.getCurrentId();
+        log.info("查询历史订单：userId={}, status={}, page={}, pageSize={}", userId, status, page, pageSize);
+        PageResult pageResult = serviceOrderService.pageQuery4User(userId, status, page, pageSize);
+        return Result.success(pageResult);
     }
 }

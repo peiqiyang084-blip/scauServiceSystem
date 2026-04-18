@@ -8,9 +8,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 服务订单
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -18,6 +15,14 @@ import java.time.LocalDateTime;
 public class ServiceOrder implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 订单状态：0=待接单 1=已接单/进行中 2=已完成 3=已取消
+     */
+    public static final Integer PENDING = 0;
+    public static final Integer ACCEPTED = 1;
+    public static final Integer COMPLETED = 2;
+    public static final Integer CANCELLED = 3;
 
     private Long id;
 
@@ -53,6 +58,15 @@ public class ServiceOrder implements Serializable {
 
     //订单状态 0=待接单 1=进行中 2=已完成 3=已取消
     private Integer status;
+
+    //跑腿员ID
+    private Long runnerId;
+
+    //取消原因
+    private String cancelReason;
+
+    //完成时间
+    private LocalDateTime completeTime;
 
     //创建时间
     private LocalDateTime createTime;
