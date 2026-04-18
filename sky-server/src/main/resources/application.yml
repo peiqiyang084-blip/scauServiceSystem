@@ -55,6 +55,8 @@ sky:
     appid: ${sky.wechat.appid}
     secret: ${sky.wechat.secret}
   shop:
+    name: ${sky.shop.name}
     address: ${sky.shop.address}
+    business-hours: ${sky.shop.business-hours}
   baidu:
     ak: ${sky.baidu.ak}
