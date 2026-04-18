@@ -4,6 +4,9 @@ export const runnerApi = {
   getList(params) {
     return request.get('/admin/runner/page', { params })
   },
+  getAvailableRunners() {
+    return request.get('/admin/runner/available')
+  },
   getNextNumber(year) {
     return request.get('/admin/runner/next-number', { params: { year } })
   },
@@ -15,6 +18,9 @@ export const runnerApi = {
   },
   updateStatus(data) {
     return request.put('/admin/runner/status', data)
+  },
+  updateAvailable(data) {
+    return request.put('/admin/runner/isAvailable', data)
   },
   getById(id) {
     return request.get(`/admin/runner/${id}`)

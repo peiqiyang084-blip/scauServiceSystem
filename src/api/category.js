@@ -7,6 +7,9 @@ export const categoryApi = {
   list(params) {
     return request.get('/admin/category/list', { params })
   },
+  userList() {
+    return request.get('/user/category/list')
+  },
   add(data) {
     return request.post('/admin/category', data)
   },

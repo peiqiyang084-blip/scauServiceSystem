@@ -33,8 +33,7 @@
       </el-button>
     </div>
     
-    <el-table :data="tableData" border stripe v-loading="loading">
-      <el-table-column prop="id" label="ID" width="80" />
+    <el-table :data="tableData" border stripe v-loading="loading" :default-sort="{prop: 'sort', order: 'ascending'}">
       <el-table-column prop="name" label="服务类型名称" />
       <el-table-column label="服务类型">
         <template #default="{ row }">
@@ -44,7 +43,7 @@
           <el-tag v-else-if="row.type === 4" type="danger">小吃街代购</el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="sort" label="排序" width="100" />
+      <el-table-column prop="sort" label="排序" width="100" sortable />
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'danger'">

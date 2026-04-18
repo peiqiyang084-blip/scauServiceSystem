@@ -29,18 +29,13 @@
             <el-icon><Menu /></el-icon>
             <span>服务分类</span>
           </el-menu-item>
-          <!-- <el-menu-item index="/admin/dish">
-            <el-icon><Food /></el-icon>
-            <span>菜品管理</span>
-          </el-menu-item>
-          <el-menu-item index="/admin/setmeal">
-            <el-icon><Box /></el-icon>
-            <span>套餐管理</span>
-          </el-menu-item> -->
-          <el-menu-item index="/admin/order">
+          
+          <!-- 已删除：传统订单 -->
+          <!-- <el-menu-item index="/admin/order">
             <el-icon><List /></el-icon>
             <span>传统订单</span>
-          </el-menu-item>
+          </el-menu-item> -->
+
           <el-menu-item index="/admin/service-order">
             <el-icon><Tickets /></el-icon>
             <span>服务订单</span>
@@ -102,6 +97,7 @@ const handleLogout = () => {
 </script>
 
 <style scoped>
+/* 样式保持不变 */
 .layout-container {
   height: 100vh;
 }

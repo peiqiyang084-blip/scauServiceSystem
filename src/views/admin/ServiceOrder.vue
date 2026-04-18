@@ -57,7 +57,9 @@
           <el-tag v-else-if="row.status === 3" type="danger">已取消</el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="createTime" label="创建时间" width="180" />
+      <el-table-column prop="pickupLocation" label="取货地点" show-overflow-tooltip />
+      <el-table-column prop="runnerId" label="跑腿员ID" width="100" />
+      <el-table-column prop="completeTime" label="完成时间" width="180" />
       <el-table-column label="操作" fixed="right" width="220">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleViewDetail(row)">详情</el-button>
@@ -139,6 +141,26 @@
         <el-button type="primary" @click="submitCancel">确定</el-button>
       </template>
     </el-dialog>
+    
+    <!-- 接单对话框 -->
+    <el-dialog v-model="acceptVisible" title="选择跑腿员" width="500px">
+      <el-form :model="acceptForm" label-width="100px">
+        <el-form-item label="选择跑腿员">
+          <el-select v-model="acceptForm.runnerId" placeholder="请选择跑腿员" style="width: 100%">
+            <el-option 
+              v-for="runner in availableRunners" 
+              :key="runner.id" 
+              :label="`${runner.name} (${runner.studentNo})`" 
+              :value="runner.id" 
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="acceptVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitAccept">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -147,15 +169,18 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { serviceOrderApi } from '@/api/serviceOrder'
 import { categoryApi } from '@/api/category'
+import { runnerApi } from '@/api/runner'
 
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
 const detailVisible = ref(false)
 const cancelVisible = ref(false)
+const acceptVisible = ref(false)
 const orderDetail = ref(null)
 const currentOrderId = ref(null)
 const categoryList = ref([])
+const availableRunners = ref([])
 
 const searchForm = reactive({
   orderNo: '',
@@ -167,6 +192,10 @@ const searchForm = reactive({
 
 const cancelForm = reactive({
   cancelReason: ''
+})
+
+const acceptForm = reactive({
+  runnerId: null
 })
 
 const loadData = async () => {
@@ -214,13 +243,31 @@ const handleViewDetail = async (row) => {
 }
 
 const handleAccept = async (row) => {
+  currentOrderId.value = row.id
+  acceptForm.runnerId = null
   try {
-    await ElMessageBox.confirm('确定要接此单吗？', '提示', { type: 'warning' })
-    await serviceOrderApi.accept(row.id)
+    const res = await runnerApi.getAvailableRunners()
+    availableRunners.value = res.data
+    acceptVisible.value = true
+  } catch (error) {
+    console.error(error)
+    ElMessage.error('获取跑腿员列表失败')
+  }
+}
+
+const submitAccept = async () => {
+  if (!acceptForm.runnerId) {
+    ElMessage.warning('请选择跑腿员')
+    return
+  }
+  
+  try {
+    await serviceOrderApi.confirm(currentOrderId.value, acceptForm.runnerId)
     ElMessage.success('接单成功')
+    acceptVisible.value = false
     loadData()
   } catch (error) {
-    if (error !== 'cancel') console.error(error)
+    console.error(error)
   }
 }
 

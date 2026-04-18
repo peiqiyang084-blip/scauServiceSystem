@@ -15,15 +15,10 @@
         </el-form-item>
         
         <el-form-item label="营业时间">
-          <el-time-picker
-            v-model="shopInfo.businessHours"
-            is-range
-            format="HH:mm"
-            value-format="HH:mm:ss"
-            range-separator="至"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            disabled
+          <el-input
+            v-model="businessHoursStr"
+            placeholder="例如：09:00-21:00"
+            @blur="handleBusinessHoursChange"
           />
         </el-form-item>
         
@@ -50,7 +45,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { shopApi } from '@/api/shop'
 
@@ -58,31 +53,31 @@ const shopStatus = ref(0)
 const shopInfo = ref({
   name: '',
   address: '',
-  businessHours: ['08:00:00', '22:00:00']
+  businessHours: ''
+})
+
+const businessHoursStr = computed({
+  get: () => shopInfo.value.businessHours,
+  set: (value) => {
+    shopInfo.value.businessHours = value
+  }
 })
 
 const loadShopInfo = async () => {
   try {
-    // 假设有 getInfo API
     const res = await shopApi.getInfo()
     shopInfo.value = res.data
+    shopStatus.value = res.data.status
   } catch (error) {
     console.error(error)
-    // 如果 API 不存在，使用默认值
+    // 默认值
     shopInfo.value = {
       name: '花农跑腿帮',
       address: '广东省广州市天河区五山路 483 号',
-      businessHours: ['08:00:00', '22:00:00']
+      businessHours: '08:00-22:00',
+      status: 1
     }
-  }
-}
-
-const loadShopStatus = async () => {
-  try {
-    const res = await shopApi.getStatus()
-    shopStatus.value = res.data
-  } catch (error) {
-    console.error(error)
+    shopStatus.value = 1
   }
 }
 
@@ -93,11 +88,21 @@ const handleStatusChange = async (value) => {
   } catch (error) {
     console.error(error)
     shopStatus.value = value === 1 ? 0 : 1
+    ElMessage.error('操作失败')
+  }
+}
+
+const handleBusinessHoursChange = async () => {
+  try {
+    await shopApi.setBusinessHours(shopInfo.value.businessHours)
+    ElMessage.success('营业时间已更新')
+  } catch (error) {
+    console.error(error)
+    ElMessage.error('更新失败')
   }
 }
 
 onMounted(() => {
   loadShopInfo()
-  loadShopStatus()
 })
 </script>

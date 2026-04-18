@@ -9,5 +9,13 @@ export const shopApi = {
   },
   setStatus(status) {
     return request.put(`/admin/shop/${status}`)
+  },
+  setBusinessHours(businessHours) {
+    return request.put('/admin/shop/businessHours', null, {
+      params: { businessHours }
+    })
+  },
+  getUserStatus() {
+    return request.get('/user/shop/status')
   }
 }
