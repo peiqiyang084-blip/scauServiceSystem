@@ -12,6 +12,7 @@ import com.sky.exception.BaseException;
 import com.sky.mapper.RunnerMapper;
 import com.sky.properties.AliOssProperties;
 import com.sky.result.PageResult;
+import com.sky.service.NotificationService;
 import com.sky.service.RunnerService;
 import com.sky.utils.AliOssUtil;
 import com.sky.vo.RunnerVO;
@@ -38,6 +39,9 @@ public class RunnerServiceImpl implements RunnerService {
 
     @Autowired
     private AliOssProperties aliOssProperties;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     public PageResult page(RunnerPageQueryDTO queryDTO) {
@@ -71,6 +75,17 @@ public class RunnerServiceImpl implements RunnerService {
 
         log.info("跑腿员审核完成，ID：{}，结果：{}", auditDTO.getId(),
                 auditDTO.getAuditStatus() == 1 ? "通过" : "拒绝");
+
+        if (runner.getUserId() != null) {
+            boolean approved = auditDTO.getAuditStatus() == 1;
+            notificationService.sendAuditResultNotification(
+                    runner.getUserId(),
+                    auditDTO.getId(),
+                    approved,
+                    auditDTO.getRemark()
+            );
+            log.info("已发送审核结果通知给用户: {}", runner.getUserId());
+        }
     }
 
     @Override

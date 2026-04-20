@@ -6,8 +6,10 @@ import com.sky.context.BaseContext;
 import com.sky.dto.ServiceOrderDTO;
 import com.sky.entity.ServiceOrder;
 import com.sky.exception.OrderNotFoundException;
+import com.sky.mapper.RunnerMapper;
 import com.sky.mapper.ServiceOrderMapper;
 import com.sky.result.PageResult;
+import com.sky.service.NotificationService;
 import com.sky.service.ServiceOrderService;
 import com.sky.vo.ServiceOrderVO;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,6 +29,12 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
     @Autowired
     private ServiceOrderMapper serviceOrderMapper;
 
+    @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
+    private RunnerMapper runnerMapper;
+
     public void save(ServiceOrderDTO serviceOrderDTO) {
         ServiceOrder serviceOrder = new ServiceOrder();
         BeanUtils.copyProperties(serviceOrderDTO, serviceOrder);
@@ -33,9 +42,14 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         serviceOrder.setStatus(ServiceOrder.PENDING);
         serviceOrder.setCreateTime(LocalDateTime.now());
         serviceOrder.setUpdateTime(LocalDateTime.now());
-        serviceOrder.setCreateUser(BaseContext.getCurrentId());
+        Long userId = BaseContext.getCurrentId();
+        serviceOrder.setCreateUser(userId);
 
         serviceOrderMapper.insert(serviceOrder);
+
+        log.info("新订单创建成功，订单ID: {}", serviceOrder.getId());
+
+        notificationService.sendNewOrderNotification(1L, serviceOrder.getId());
     }
 
     public PageResult pageQuery(ServiceOrderDTO serviceOrderDTO) {
@@ -79,9 +93,18 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
             throw new OrderNotFoundException("订单不存在：" + id);
         }
 
+        Integer oldStatus = serviceOrder.getStatus();
         serviceOrder.setStatus(status);
         serviceOrder.setUpdateTime(LocalDateTime.now());
         serviceOrderMapper.update(serviceOrder);
+
+        if (serviceOrder.getCreateUser() != null && !oldStatus.equals(status)) {
+            notificationService.sendOrderStatusChangeNotification(
+                    serviceOrder.getCreateUser(),
+                    id,
+                    status
+            );
+        }
     }
 
     public List<ServiceOrder> list(Long categoryId) {
@@ -105,6 +128,14 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         order.setUpdateTime(LocalDateTime.now());
         order.setUpdateUser(BaseContext.getCurrentId());
         serviceOrderMapper.update(order);
+
+        if (order.getCreateUser() != null) {
+            notificationService.sendOrderStatusChangeNotification(
+                    order.getCreateUser(),
+                    id,
+                    ServiceOrder.CANCELLED
+            );
+        }
     }
 
     @Override
@@ -124,6 +155,16 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         order.setUpdateTime(LocalDateTime.now());
         order.setUpdateUser(runnerId);
         serviceOrderMapper.update(order);
+
+        runnerMapper.incrementTotalOrders(runnerId);
+
+        if (order.getCreateUser() != null) {
+            notificationService.sendOrderStatusChangeNotification(
+                    order.getCreateUser(),
+                    id,
+                    ServiceOrder.ACCEPTED
+            );
+        }
     }
 
     @Override
@@ -142,6 +183,27 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
         order.setCompleteTime(LocalDateTime.now());
         order.setUpdateTime(LocalDateTime.now());
         serviceOrderMapper.update(order);
+
+        if (order.getRunnerId() != null) {
+            BigDecimal serviceFee = order.getServiceFee();
+            if (serviceFee != null) {
+                com.sky.entity.Runner runner = runnerMapper.getById(order.getRunnerId());
+                if (runner != null) {
+                    BigDecimal currentBalance = runner.getBalance() != null ? runner.getBalance() : BigDecimal.ZERO;
+                    BigDecimal newBalance = currentBalance.add(serviceFee);
+                    runnerMapper.updateBalance(order.getRunnerId(), newBalance);
+                    log.info("跑腿员 {} 余额更新: {} -> {}", order.getRunnerId(), currentBalance, newBalance);
+                }
+            }
+        }
+
+        if (order.getCreateUser() != null) {
+            notificationService.sendOrderStatusChangeNotification(
+                    order.getCreateUser(),
+                    id,
+                    ServiceOrder.COMPLETED
+            );
+        }
     }
 
     @Override

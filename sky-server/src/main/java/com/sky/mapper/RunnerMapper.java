@@ -3,10 +3,12 @@ package com.sky.mapper;
 import com.github.pagehelper.Page;
 import com.sky.dto.RunnerPageQueryDTO;
 import com.sky.entity.Runner;
+import com.sky.vo.RunnerReportVO;
 import com.sky.vo.RunnerVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 跑腿员Mapper
@@ -84,7 +86,6 @@ public interface RunnerMapper {
      */
     void incrementTotalOrders(@Param("id") Long id);
 
-    // ... existing code ...
 
     /**
      * 更新余额
@@ -98,6 +99,13 @@ public interface RunnerMapper {
      * @param yearPrefix 年份前缀，如 "2026"
      * @return 最大编号，如 "20260001"
      */
+// ... existing code ...
+
     String getMaxNumberByYear(@Param("yearPrefix") String yearPrefix);
+
+    List<RunnerReportVO> getRunnerPerformanceStats(
+            @Param("begin") java.time.LocalDateTime begin,
+            @Param("end") java.time.LocalDateTime end
+    );
 
 }

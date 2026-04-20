@@ -109,5 +109,27 @@
         WHERE student_no LIKE CONCAT(#{yearPrefix}, '%')
     </select>
 
+    <!-- 查询跑腿员业绩统计 -->
+    <select id="getRunnerPerformanceStats" resultType="com.sky.vo.RunnerReportVO">
+        SELECT
+            r.id as runnerId,
+            r.real_name as runnerName,
+            r.student_no as studentNo,
+            r.total_orders as totalOrders,
+            COUNT(CASE WHEN so.status = 2 THEN 1 END) as completedOrders,
+            COALESCE(SUM(CASE WHEN so.status = 2 THEN so.service_fee ELSE 0 END), 0) as totalIncome,
+            r.rating as averageRating,
+            CASE
+                WHEN r.total_orders = 0 THEN 0.0
+                ELSE CAST(COUNT(CASE WHEN so.status = 2 THEN 1 END) AS DOUBLE) / r.total_orders
+                END as completionRate
+        FROM runner r
+                 LEFT JOIN service_order so ON r.id = so.runner_id
+            AND so.create_time &gt;= #{begin}
+            AND so.create_time &lt;= #{end}
+        GROUP BY r.id, r.real_name, r.student_no, r.total_orders, r.rating
+        ORDER BY totalIncome DESC
+    </select>
+
 </mapper>
 
