@@ -92,14 +92,34 @@ const routes = [
         component: () => import('@/views/admin/RunnerAdd.vue'),
         meta: { title: '添加跑腿员', icon: 'UserFilled' }
       },
+      // 新增：消息通知路由
       {
-        path: 'admin/report',
+        path: 'notification',
+        name: 'Notification',
+        component: () => import('@/views/Notification/index.vue'),
+        meta: { title: '消息通知', icon: 'Bell' }
+      },
+      // 修改：数据统计路由改为嵌套结构
+      {
+        path: 'report',
         name: 'Report',
-        component: () => import('@/views/admin/Report.vue'),
-        meta: { title: '数据统计', icon: 'TrendCharts' }
+        meta: { title: '数据统计', icon: 'DataAnalysis' },
+        children: [
+          {
+            path: 'dashboard',
+            name: 'ReportDashboard',
+            component: () => import('@/views/Report/Dashboard.vue'),
+            meta: { title: '数据概览', icon: 'Odometer' }
+          },
+          {
+            path: 'runner-performance',
+            name: 'RunnerPerformance',
+            component: () => import('@/views/Report/RunnerPerformance.vue'),
+            meta: { title: '跑腿员业绩', icon: 'User' }
+          }
+        ]
       },
       {
-        // 修改点：路径改为 common/shop 以匹配菜单 index
         path: 'common/shop',
         name: 'Shop',
         component: () => import('@/views/common/Shop.vue'),
@@ -117,14 +137,6 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   
-  // 管理端路由守卫
-  // 注意：由于 shop 路径改为了 /common/shop，它不会命中这个以 /admin 开头的判断
-  // 如果 /common/shop 也需要登录保护，下面的最终 next() 之前可能需要额外判断，
-  // 但通常 Layout 下的子路由都默认需要登录，这里保持原逻辑即可，
-  // 因为如果没有 token，通常在登录页就被拦截或者 Layout 内部处理。
-  // 如果希望 /common/shop 也像 /admin 一样强校验，可以调整守卫逻辑，
-  // 但鉴于它是在 Layout 子路由中，且 Layout 通常受保护，目前逻辑通常足够。
-  
   if (to.path.startsWith('/admin') && to.path !== '/admin/login') {
     if (userStore.token) {
       next()
@@ -134,7 +146,6 @@ router.beforeEach((to, from, next) => {
     return
   }
   
-  // 用户端路由守卫
   if (to.path.startsWith('/user') && to.path !== '/user/login') {
     if (userStore.token) {
       next()
@@ -144,10 +155,8 @@ router.beforeEach((to, from, next) => {
     return
   }
   
-  // 登录页面
   if (to.path === '/login' || to.path === '/admin/login' || to.path === '/user/login') {
     if (userStore.token) {
-      // 已登录，重定向到对应首页
       if (to.path.includes('admin')) {
         next('/dashboard')
       } else if (to.path.includes('user')) {

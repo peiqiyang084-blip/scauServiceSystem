@@ -16,6 +16,12 @@
           <span>工作台</span>
         </el-menu-item>
         
+        <!-- 新增：消息通知菜单 -->
+        <el-menu-item index="/notification">
+          <el-icon><Bell /></el-icon>
+          <span>消息通知</span>
+        </el-menu-item>
+
         <el-sub-menu index="admin">
           <template #title>
             <el-icon><Menu /></el-icon>
@@ -30,12 +36,6 @@
             <span>服务分类</span>
           </el-menu-item>
           
-          <!-- 已删除：传统订单 -->
-          <!-- <el-menu-item index="/admin/order">
-            <el-icon><List /></el-icon>
-            <span>传统订单</span>
-          </el-menu-item> -->
-
           <el-menu-item index="/admin/service-order">
             <el-icon><Tickets /></el-icon>
             <span>服务订单</span>
@@ -44,10 +44,22 @@
             <el-icon><UserFilled /></el-icon>
             <span>跑腿员管理</span>
           </el-menu-item>
-          <el-menu-item index="/admin/report">
-            <el-icon><TrendCharts /></el-icon>
-            <span>数据统计</span>
-          </el-menu-item>
+          
+          <!-- 修改：数据统计改为子菜单 -->
+          <el-sub-menu index="/report">
+            <template #title>
+              <el-icon><DataAnalysis /></el-icon>
+              <span>数据统计</span>
+            </template>
+            <el-menu-item index="/report/dashboard">
+              <el-icon><Odometer /></el-icon>
+              <span>数据概览</span>
+            </el-menu-item>
+            <el-menu-item index="/report/runner-performance">
+              <el-icon><User /></el-icon>
+              <span>跑腿员业绩</span>
+            </el-menu-item>
+          </el-sub-menu>
         </el-sub-menu>
         
         <el-menu-item index="/common/shop">
@@ -60,8 +72,11 @@
     <el-container>
       <el-header class="header">
         <div class="header-right">
+          <!-- 新增：通知铃铛组件 -->
+          <notification-bell />
+          
           <span class="admin-label">系统管理员</span>
-          <el-button type="primary" @click="handleLogout">退出登录</el-button>
+          <el-button type="primary" link @click="handleLogout">退出登录</el-button>
         </div>
       </el-header>
       
@@ -76,7 +91,19 @@
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
+import { 
+  Odometer, 
+  Menu, 
+  User, 
+  Tickets, 
+  UserFilled, 
+  Shop, 
+  Bell, 
+  DataAnalysis 
+} from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+// 引入通知铃铛组件
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -97,7 +124,6 @@ const handleLogout = () => {
 </script>
 
 <style scoped>
-/* 样式保持不变 */
 .layout-container {
   height: 100vh;
 }
@@ -128,16 +154,13 @@ const handleLogout = () => {
   align-items: center;
   justify-content: flex-end;
   padding: 0 20px;
+  box-shadow: 0 1px 4px rgba(0,21,41,.08);
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 15px;
-}
-
-.username {
-  color: #606266;
+  gap: 20px;
 }
 
 .admin-label {
@@ -145,14 +168,9 @@ const handleLogout = () => {
   font-weight: 500;
 }
 
-.avatar {
-  font-size: 24px;
-  cursor: pointer;
-  color: #409EFF;
-}
-
 .main {
   background-color: #f0f2f5;
   padding: 20px;
+  overflow-y: auto;
 }
 </style>
