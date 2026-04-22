@@ -1,0 +1,23 @@
+<view class="login-container">
+  <view class="logo">
+    <image src="/assets/icons/logo.png" mode="aspectFit"></image>
+  </view>
+  <view class="title">校园跑腿</view>
+  <view class="subtitle">让校园生活更便捷</view>
+
+  <button 
+    class="login-btn {{loading ? 'loading' : ''}}" 
+    bindtap="handleLogin"
+    disabled="{{loading}}"
+  >
+    <text wx:if="{{!loading}}">微信一键登录</text>
+    <text wx:if="{{loading}}">登录中...</text>
+  </button>
+
+  <view class="agreement">
+    登录即表示同意
+    <text class="link" bindtap="onShowAgreement">《用户服务协议》</text>
+    和
+    <text class="link" bindtap="onShowPrivacy">《隐私政策》</text>
+  </view>
+</view>

@@ -1,0 +1,174 @@
+.address-list-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 140rpx;
+}
+
+.address-scroll {
+  height: calc(100vh - 140rpx);
+}
+
+.address-list {
+  padding: 20rpx 30rpx;
+}
+
+.address-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  position: relative;
+}
+
+.address-card.default {
+  border: 2rpx solid #07c160;
+}
+
+.address-main {
+  padding-right: 60rpx;
+}
+
+.address-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.address-label {
+  font-size: 22rpx;
+  color: #07c160;
+  background: #e8f5e9;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  margin-right: 16rpx;
+}
+
+.address-consignee {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.address-phone {
+  font-size: 28rpx;
+  color: #666;
+  margin-left: 20rpx;
+}
+
+.address-detail {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+.address-actions {
+  position: absolute;
+  top: 30rpx;
+  right: 30rpx;
+}
+
+.action-icon {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+.default-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 22rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 0 16rpx 0 16rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 100rpx 0;
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 地址操作菜单 */
+.address-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+
+.menu-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.menu-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx 0;
+  font-size: 32rpx;
+  color: #333;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.menu-item text {
+  margin-right: 12rpx;
+}
+
+.menu-item.danger {
+  color: #ff4d4f;
+}
+
+.menu-cancel {
+  padding: 32rpx 0;
+  font-size: 32rpx;
+  color: #666;
+  text-align: center;
+  background: #f5f5f5;
+  margin-top: 10rpx;
+}
+
+/* 添加地址按钮 */
+.add-btn {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100rpx;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.add-icon {
+  font-size: 40rpx;
+  margin-right: 12rpx;
+}

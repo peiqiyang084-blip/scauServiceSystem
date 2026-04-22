@@ -1,0 +1,120 @@
+<view class="profile-container">
+  <!-- 用户信息头部 -->
+  <view class="profile-header">
+    <view class="user-info" wx:if="{{isLogin}}">
+      <image class="avatar" src="{{userInfo.avatar || '/assets/icons/avatar-default.png'}}" mode="aspectFill"></image>
+      <view class="user-detail">
+        <view class="user-name">{{userInfo.nickname || '用户' + userInfo.id}}</view>
+        <view class="user-id">ID: {{userInfo.id || ''}}</view>
+      </view>
+    </view>
+    <view class="user-info" wx:else>
+      <image class="avatar" src="/assets/icons/avatar-default.png" mode="aspectFill"></image>
+      <view class="user-detail">
+        <view class="user-name">未登录</view>
+        <view class="user-id">点击登录</view>
+      </view>
+      <button class="login-btn" bindtap="onLogin">登录</button>
+    </view>
+  </view>
+
+  <!-- 订单统计 -->
+  <view class="order-stats">
+    <view class="stat-item" bindtap="onViewOrder" data-status="0">
+      <view class="stat-value">{{orderStats.pending}}</view>
+      <view class="stat-label">待接单</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="onViewOrder" data-status="1">
+      <view class="stat-value">{{orderStats.processing}}</view>
+      <view class="stat-label">进行中</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="onViewOrder" data-status="2">
+      <view class="stat-value">{{orderStats.completed}}</view>
+      <view class="stat-label">已完成</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="onViewOrder" data-status="3">
+      <view class="stat-value">{{orderStats.cancelled}}</view>
+      <view class="stat-label">已取消</view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/address/list/list">
+      <view class="menu-icon" style="background: #e8f5e9;">
+        <text class="iconfont icon-location">📍</text>
+      </view>
+      <view class="menu-text">地址管理</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/coupon/list/list">
+      <view class="menu-icon" style="background: #fff3e0;">
+        <text class="iconfont icon-coupon">🎫</text>
+      </view>
+      <view class="menu-text">优惠券</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/notice/list/list">
+      <view class="menu-icon" style="background: #e3f2fd;">
+        <text class="iconfont icon-bell">🔔</text>
+      </view>
+      <view class="menu-text">消息通知</view>
+      <view class="menu-badge">3</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="menu-section">
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/help/list/list">
+      <view class="menu-icon" style="background: #f3e5f5;">
+        <text class="iconfont icon-question">❓</text>
+      </view>
+      <view class="menu-text">帮助中心</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/feedback/index">
+      <view class="menu-icon" style="background: #e0f7fa;">
+        <text class="iconfont icon-edit">📝</text>
+      </view>
+      <view class="menu-text">意见反馈</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onShowAbout">
+      <view class="menu-icon" style="background: #eceff1;">
+        <text class="iconfont icon-info">ℹ️</text>
+      </view>
+      <view class="menu-text">关于我们</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="menu-section" wx:if="{{isLogin}}">
+    <view class="menu-item" bindtap="onContactService">
+      <view class="menu-icon" style="background: #fce4ec;">
+        <text class="iconfont icon-service">📞</text>
+      </view>
+      <view class="menu-text">联系客服</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="onNavigateTo" data-url="/pages/settings/index">
+      <view class="menu-icon" style="background: #efebe9;">
+        <text class="iconfont icon-setting">⚙️</text>
+      </view>
+      <view class="menu-text">设置</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section safe-bottom" wx:if="{{isLogin}}">
+    <button class="logout-btn" bindtap="onLogout">退出登录</button>
+  </view>
+
+  <!-- 底部版权 -->
+  <view class="copyright">
+    <text>华农跑腿帮 v1.0.0</text>
+  </view>
+</view>

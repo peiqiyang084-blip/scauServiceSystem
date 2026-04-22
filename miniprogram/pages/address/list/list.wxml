@@ -1,0 +1,66 @@
+<view class="address-list-container">
+  <!-- 地址列表 -->
+  <scroll-view scroll-y class="address-scroll">
+    <view class="address-list">
+      <view 
+        class="address-card {{item.isDefault === 1 ? 'default' : ''}}"
+        wx:for="{{addressList}}" 
+        wx:key="id"
+        bindtap="onSelectAddress"
+        data-address="{{item}}"
+      >
+        <!-- 地址信息 -->
+        <view class="address-main">
+          <view class="address-top">
+            <view class="address-label" wx:if="{{item.label}}">
+              {{item.label}}
+            </view>
+            <view class="address-consignee">{{item.consignee}}</view>
+            <view class="address-phone">{{item.phone}}</view>
+          </view>
+          <view class="address-detail">
+            {{item.provinceName}}{{item.cityName}}{{item.districtName}}{{item.detail}}
+          </view>
+        </view>
+
+        <!-- 操作图标 -->
+        <view class="address-actions">
+          <view class="action-icon" catchtap="onEditAddress" data-id="{{item.id}}">
+            <text>✏️</text>
+          </view>
+        </view>
+
+        <!-- 默认标识 -->
+        <view class="default-tag" wx:if="{{item.isDefault === 1}}">默认</view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && addressList.length === 0}}">
+      <text>暂无收货地址</text>
+    </view>
+  </scroll-view>
+
+  <!-- 地址操作浮窗 -->
+  <view class="address-menu" wx:if="{{selectedAddress}}">
+    <view class="menu-mask" bindtap="onCloseMenu"></view>
+    <view class="menu-content">
+      <view class="menu-item" bindtap="onSetDefault" data-id="{{selectedAddress.id}}">
+        <text>⭐</text> 设为默认
+      </view>
+      <view class="menu-item" bindtap="onEditAddress" data-id="{{selectedAddress.id}}">
+        <text>✏️</text> 编辑地址
+      </view>
+      <view class="menu-item danger" bindtap="onDeleteAddress" data-id="{{selectedAddress.id}}">
+        <text>🗑️</text> 删除地址
+      </view>
+      <view class="menu-cancel" bindtap="onCloseMenu">取消</view>
+    </view>
+  </view>
+
+  <!-- 添加地址按钮 -->
+  <view class="add-btn safe-bottom" bindtap="onAddAddress">
+    <text class="add-icon">+</text>
+    <text>添加新地址</text>
+  </view>
+</view>

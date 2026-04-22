@@ -1,0 +1,98 @@
+<view class="index-container">
+  <!-- 搜索区域 -->
+  <view class="search-bar">
+    <view class="search-input-wrap" bindtap="onSearchTap">
+      <text class="search-icon">🔍</text>
+      <text class="search-placeholder">搜索服务...</text>
+    </view>
+  </view>
+
+  <!-- Banner轮播 -->
+  <swiper class="banner-swiper" indicator-dots autoplay circular>
+    <swiper-item>
+      <view class="banner-item" style="background: linear-gradient(135deg, #07c160 0%, #04a74a 100%)">
+        <text class="banner-text">校园跑腿 便捷服务</text>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="banner-item" style="background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%)">
+        <text class="banner-text">快递代取 送上门</text>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="banner-item" style="background: linear-gradient(135deg, #2196f3 0%, #0d47a1 100%)">
+        <text class="banner-text">外卖代取 送到手</text>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <!-- 服务分类 -->
+  <view class="category-section">
+    <view class="section-title">热门服务</view>
+    <view class="category-grid">
+      <view 
+        class="category-item" 
+        wx:for="{{categories}}" 
+        wx:key="id"
+        bindtap="onCategoryTap"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+      >
+        <view class="category-icon">
+          <image src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-section">
+    <view class="quick-item" bindtap="onQuickOrder">
+      <text class="quick-icon">📋</text>
+      <text class="quick-text">我的订单</text>
+    </view>
+    <view class="quick-item" bindtap="onQuickAddress">
+      <text class="quick-icon">📍</text>
+      <text class="quick-text">地址管理</text>
+    </view>
+    <view class="quick-item" bindtap="onQuickHelp">
+      <text class="quick-icon">❓</text>
+      <text class="quick-text">使用帮助</text>
+    </view>
+  </view>
+
+  <!-- 服务说明 -->
+  <view class="info-section">
+    <view class="section-title">服务说明</view>
+    <view class="info-card">
+      <view class="info-item">
+        <view class="info-icon">1</view>
+        <view class="info-content">
+          <view class="info-title">发布需求</view>
+          <view class="info-desc">选择服务类型，填写取货地址和联系方式</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">2</view>
+        <view class="info-content">
+          <view class="info-title">等待接单</view>
+          <view class="info-desc">跑腿员接单后会第一时间联系您</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">3</view>
+        <view class="info-content">
+          <view class="info-title">确认完成</view>
+          <view class="info-desc">确认服务完成后支付费用</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬浮发布按钮 -->
+  <view class="fab-btn" bindtap="onCreateOrder">
+    <text class="fab-icon">+</text>
+    <text>发布订单</text>
+  </view>
+</view>

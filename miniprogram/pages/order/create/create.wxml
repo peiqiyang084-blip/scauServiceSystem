@@ -1,0 +1,107 @@
+<view class="create-container">
+  <!-- 基础信息 -->
+  <view class="form-section">
+    <view class="section-title">基础信息</view>
+    
+    <view class="form-item">
+      <view class="form-label">联系人</view>
+      <input 
+        class="form-input" 
+        placeholder="请输入联系人姓名"
+        value="{{formData.contactName}}"
+        data-field="contactName"
+        bindinput="onInput"
+      />
+    </view>
+    
+    <view class="form-item">
+      <view class="form-label">联系电话</view>
+      <input 
+        class="form-input" 
+        type="number"
+        placeholder="请输入手机号"
+        value="{{formData.phone}}"
+        data-field="phone"
+        bindinput="onInput"
+      />
+    </view>
+  </view>
+
+  <!-- 取货信息 -->
+  <view class="form-section">
+    <view class="section-title">取货信息</view>
+    
+    <view class="form-item">
+      <view class="form-label">取货地点</view>
+      <input 
+        class="form-input" 
+        placeholder="请输入取货地点"
+        value="{{formData.pickupLocation}}"
+        data-field="pickupLocation"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">订单号</view>
+      <input 
+        class="form-input" 
+        placeholder="外卖订单号（仅外卖代取需要）"
+        value="{{formData.orderNo}}"
+        data-field="orderNo"
+        bindinput="onInput"
+      />
+    </view>
+  </view>
+
+  <!-- 收货地址 -->
+  <view class="form-section">
+    <view class="section-title">收货地址</view>
+    
+    <view class="form-item arrow" bindtap="chooseAddress">
+      <view class="form-label">收货地址</view>
+      <view class="form-value {{formData.dormitoryAddress ? '' : 'placeholder'}}">
+        {{formData.dormitoryAddress || '请选择收货地址'}}
+      </view>
+      <text class="arrow-icon">›</text>
+    </view>
+  </view>
+
+  <!-- 服务费用 -->
+  <view class="form-section">
+    <view class="section-title">服务费用</view>
+    
+    <view class="form-item">
+      <view class="form-label">小费金额</view>
+      <input 
+        class="form-input" 
+        type="digit"
+        placeholder="请输入服务小费"
+        value="{{formData.serviceFee}}"
+        data-field="serviceFee"
+        bindinput="onInput"
+      />
+    </view>
+    <view class="fee-tip">* 小费越高，接单速度越快</view>
+  </view>
+
+  <!-- 备注信息 -->
+  <view class="form-section">
+    <view class="section-title">备注信息</view>
+    
+    <textarea 
+      class="form-textarea" 
+      placeholder="请输入备注信息，如：取件码、特殊要求等"
+      value="{{formData.remark}}"
+      data-field="remark"
+      bindinput="onInput"
+      maxlength="200"
+      auto-height
+    />
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section safe-bottom">
+    <button class="submit-btn" bindtap="submitOrder">提交订单</button>
+  </view>
+</view>
