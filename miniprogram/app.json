@@ -3,6 +3,7 @@
     "pages/login/login",
     "pages/index/index",
     "pages/order/create/create",
+    "pages/order/payment/payment",
     "pages/order/detail/detail",
     "pages/order/list/list",
     "pages/address/list/list",

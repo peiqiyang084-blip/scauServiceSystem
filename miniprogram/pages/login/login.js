@@ -5,17 +5,60 @@ const auth = require('../../utils/auth.js')
 
 Page({
   data: {
-    loading: false
+    loading: false,
+    avatarUrl: '',
+    nickname: ''
   },
 
   /**
-   * 微信登录
+   * 选择头像
+   */
+  onChooseAvatar(e) {
+    console.log('选择头像:', e.detail)
+    this.setData({
+      avatarUrl: e.detail.avatarUrl
+    })
+  },
+
+  /**
+   * 昵称输入
+   */
+  onNicknameInput(e) {
+    this.setData({
+      nickname: e.detail.value
+    })
+  },
+
+  /**
+   * 确认登录
    */
   async handleLogin() {
+    if (this.data.loading) return
+    
+    const { avatarUrl, nickname } = this.data
+    
+    if (!nickname) {
+      wx.showToast({
+        title: '请输入昵称',
+        icon: 'none'
+      })
+      return
+    }
+
     this.setData({ loading: true })
 
     try {
-      await auth.wxLogin()
+      // 使用头像和昵称登录
+      const userInfo = {
+        id: Date.now(),
+        nickname: nickname,
+        avatar: avatarUrl || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRnJCJ1aPAK2dQagdusBZg/0',
+        token: 'wx_token_' + Date.now()
+      }
+      
+      // 保存用户信息
+      auth.saveUserInfo(userInfo)
+      
       wx.showToast({
         title: '登录成功',
         icon: 'success'
@@ -32,6 +75,7 @@ Page({
         })
       }, 1500)
     } catch (error) {
+      console.error('登录失败:', error)
       wx.showToast({
         title: '登录失败，请重试',
         icon: 'none'
@@ -39,5 +83,27 @@ Page({
     } finally {
       this.setData({ loading: false })
     }
+  },
+
+  /**
+   * 显示用户协议
+   */
+  onShowAgreement() {
+    wx.showModal({
+      title: '用户服务协议',
+      content: '这里是用户服务协议的内容...',
+      showCancel: false
+    })
+  },
+
+  /**
+   * 显示隐私政策
+   */
+  onShowPrivacy() {
+    wx.showModal({
+      title: '隐私政策',
+      content: '这里是隐私政策的内容...',
+      showCancel: false
+    })
   }
 })

@@ -4,6 +4,39 @@
   padding-bottom: 100rpx;
 }
 
+/* 登录提示 */
+.login-tip {
+  background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #ffeaa7;
+}
+
+.tip-content {
+  display: flex;
+  align-items: center;
+}
+
+.tip-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.tip-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #856404;
+}
+
+.tip-btn {
+  background: #07c160;
+  color: #ffffff;
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 32rpx;
+  margin: 0;
+  line-height: 1.5;
+}
+
 /* 搜索区域 */
 .search-bar {
   padding: 20rpx 30rpx;

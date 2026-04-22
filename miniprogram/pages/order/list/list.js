@@ -13,6 +13,7 @@ Page({
       { label: '已取消', value: 3 }
     ],
     activeTab: 0,
+    activeValue: null,
     orderList: [],
     page: 1,
     pageSize: 10,
@@ -21,7 +22,24 @@ Page({
     finished: false
   },
 
+  onLoad() {
+    // 首次加载时获取数据
+  },
+
   onShow() {
+    // 每次进入页面时重置并加载
+    this.refreshOrders()
+  },
+
+  /**
+   * 刷新订单列表
+   */
+  refreshOrders() {
+    this.setData({
+      page: 1,
+      finished: false,
+      orderList: []
+    })
     this.loadOrders()
   },
 
@@ -30,10 +48,17 @@ Page({
    */
   onTabChange(e) {
     const index = e.currentTarget.dataset.index
+    const tab = this.data.tabs[index]
+    
+    // 如果点击的是当前标签，不处理
+    if (index === this.data.activeTab) return
+    
     this.setData({
       activeTab: index,
+      activeValue: tab.value,
       page: 1,
-      finished: false
+      finished: false,
+      orderList: []
     })
     this.loadOrders()
   },
@@ -42,31 +67,40 @@ Page({
    * 加载订单列表
    */
   async loadOrders() {
+    // 如果正在加载中或已加载完成，不再加载
     if (this.data.loading || this.data.finished) return
 
     this.setData({ loading: true })
 
     try {
-      const tab = this.data.tabs[this.data.activeTab]
+      const currentPage = this.data.page
       const result = await orderService.getHistoryOrders({
-        status: tab.value,
-        page: this.data.page,
+        status: this.data.activeValue,
+        page: currentPage,
         pageSize: this.data.pageSize
       })
 
-      const newList = this.data.page === 1
-        ? result.records
-        : [...this.data.orderList, ...result.records]
+      // 验证当前页码，防止竞态条件
+      if (this.data.page !== currentPage) {
+        console.log('页码已变化，忽略本次请求结果')
+        return
+      }
+
+      const records = result.records || []
+      const total = result.total || 0
+
+      // 第一页直接替换，其他页追加
+      const newList = currentPage === 1 ? records : [...this.data.orderList, ...records]
 
       this.setData({
         orderList: newList,
-        total: result.total,
-        finished: newList.length >= result.total,
-        page: this.data.page + 1
+        total: total,
+        finished: newList.length >= total,
+        page: currentPage + 1,
+        loading: false
       })
     } catch (error) {
       console.error('加载订单失败:', error)
-    } finally {
       this.setData({ loading: false })
     }
   },
@@ -75,8 +109,7 @@ Page({
    * 下拉刷新
    */
   onPullDownRefresh() {
-    this.setData({ page: 1, finished: false })
-    this.loadOrders().then(() => {
+    this.refreshOrders().then(() => {
       wx.stopPullDownRefresh()
     })
   },
@@ -85,7 +118,9 @@ Page({
    * 上拉加载更多
    */
   onReachBottom() {
-    this.loadOrders()
+    if (!this.data.finished && !this.data.loading) {
+      this.loadOrders()
+    }
   },
 
   /**
@@ -115,8 +150,8 @@ Page({
               title: '已取消',
               icon: 'success'
             })
-            this.setData({ page: 1, finished: false })
-            this.loadOrders()
+            // 刷新列表
+            this.refreshOrders()
           } catch (error) {
             console.error('取消失败:', error)
           }

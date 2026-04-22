@@ -17,44 +17,96 @@ function getMockData(url, method, data) {
     return Promise.resolve(mock.mockUserInfo)
   }
 
-  // 模拟订单列表
+  // 模拟订单列表（首页）
   if (url === '/user/serviceOrder/list' && method === 'GET') {
-    return Promise.resolve(mock.mockOrderList)
+    const list = mock.getMockOrderList()
+    return Promise.resolve(list)
+  }
+
+  // 模拟历史订单（订单列表页）
+  if (url === '/user/serviceOrder/historyOrders' && method === 'GET') {
+    const list = mock.getMockOrderList()
+    // 根据状态筛选
+    let filteredList = list
+    if (data && data.status !== undefined && data.status !== null) {
+      filteredList = list.filter(item => item.status === data.status)
+    }
+    return Promise.resolve({
+      records: filteredList,
+      total: filteredList.length,
+      page: data.page || 1,
+      pageSize: data.pageSize || 10
+    })
   }
 
   // 模拟订单详情
-  if (url.match(/\/user\/serviceOrder\/\d+/) && method === 'GET') {
-    return Promise.resolve(mock.mockOrderDetail)
-  }
-
-  // 模拟历史订单
-  if (url === '/user/serviceOrder/historyOrders' && method === 'GET') {
-    return Promise.resolve(mock.mockOrderList)
+  const detailMatch = url.match(/\/user\/serviceOrder\/(\d+)/)
+  if (detailMatch && method === 'GET') {
+    return Promise.resolve(mock.getMockOrderDetail(parseInt(detailMatch[1])))
   }
 
   // 模拟取消订单
-  if (url.match(/\/user\/serviceOrder\/cancel\/\d+/) && method === 'PUT') {
-    return Promise.resolve({ success: true })
+  const cancelMatch = url.match(/\/user\/serviceOrder\/cancel\/(\d+)/)
+  if (cancelMatch && method === 'PUT') {
+    return Promise.resolve(mock.cancelMockOrder(parseInt(cancelMatch[1])))
   }
 
   // 模拟创建订单
   if (url === '/user/serviceOrder' && method === 'POST') {
-    return Promise.resolve({ id: Date.now(), orderNo: 'ORD' + Date.now() })
+    return Promise.resolve(mock.addMockOrder(data))
   }
 
   // 模拟地址列表
-  if (url === '/user/address/list' && method === 'GET') {
-    return Promise.resolve(mock.mockAddressList)
+  if (url === '/user/addressBook/list' && method === 'GET') {
+    return Promise.resolve(mock.getMockAddressList())
+  }
+
+  // 模拟地址详情
+  const addrDetailMatch = url.match(/\/user\/addressBook\/(\d+)/)
+  if (addrDetailMatch && method === 'GET') {
+    const list = mock.getMockAddressList()
+    const address = list.find(item => item.id === parseInt(addrDetailMatch[1]))
+    return Promise.resolve(address || list[0])
   }
 
   // 模拟删除地址
-  if (url.match(/\/user\/address\/\d+/) && method === 'DELETE') {
-    return Promise.resolve({ success: true })
+  if (url.match(/\/user\/addressBook\/(\d+)/) && method === 'DELETE') {
+    const id = parseInt(url.match(/\/user\/addressBook\/(\d+)/)[1])
+    return Promise.resolve(mock.deleteMockAddress(id))
   }
 
   // 模拟保存地址
-  if (url === '/user/address' && method === 'POST') {
-    return Promise.resolve({ id: Date.now() })
+  if (url === '/user/addressBook' && method === 'POST') {
+    return Promise.resolve(mock.addMockAddress(data))
+  }
+
+  // 模拟更新地址
+  if (url === '/user/addressBook' && method === 'PUT') {
+    return Promise.resolve(mock.updateMockAddress(data))
+  }
+
+  // 模拟设置默认地址
+  if (url === '/user/addressBook/default' && method === 'PUT') {
+    const list = mock.getMockAddressList()
+    // 先取消所有默认
+    list.forEach(item => {
+      item.isDefault = 0
+    })
+    // 设置新的默认
+    const target = list.find(item => item.id === data.id)
+    if (target) {
+      target.isDefault = 1
+    }
+    // 保存更新
+    wx.setStorageSync('mock_address_list', list)
+    return Promise.resolve({ success: true })
+  }
+
+  // 模拟获取默认地址
+  if (url === '/user/addressBook/default' && method === 'GET') {
+    const list = mock.getMockAddressList()
+    const defaultAddr = list.find(item => item.isDefault === 1)
+    return Promise.resolve(defaultAddr || list[0] || null)
   }
 
   // 模拟分类列表

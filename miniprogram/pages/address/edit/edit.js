@@ -8,6 +8,7 @@ Page({
     addressId: null,
     isEdit: false,
     submitting: false,
+    canSubmit: false,
     showRegionPopup: false,
     regionColumns: [
       [{ name: '广东省' }],
@@ -43,6 +44,7 @@ Page({
     } else {
       wx.setNavigationBarTitle({ title: '新增地址' })
     }
+    this.updateCanSubmit()
   },
 
   /**
@@ -52,6 +54,7 @@ Page({
     try {
       const detail = await addressService.getAddressDetail(this.data.addressId)
       this.setData({ formData: detail })
+      this.updateCanSubmit()
     } catch (err) {
       console.error('加载地址详情失败:', err)
     }
@@ -65,6 +68,16 @@ Page({
     this.setData({
       [`formData.${field}`]: e.detail.value
     })
+    this.updateCanSubmit()
+  },
+
+  /**
+   * 更新提交按钮状态
+   */
+  updateCanSubmit() {
+    const { formData } = this.data
+    const canSubmit = formData.consignee && formData.phone && /^1[3-9]\d{9}$/.test(formData.phone) && formData.detail
+    this.setData({ canSubmit })
   },
 
   /**
@@ -134,6 +147,7 @@ Page({
       'formData.districtName': district.name,
       showRegionPopup: false
     })
+    this.updateCanSubmit()
   },
 
   /**

@@ -1,4 +1,13 @@
 <view class="index-container">
+  <!-- 登录提示 -->
+  <view class="login-tip" wx:if="{{showLoginTip}}">
+    <view class="tip-content">
+      <text class="tip-icon">👋</text>
+      <text class="tip-text">登录后即可使用全部功能</text>
+      <button class="tip-btn" bindtap="goToLogin">立即登录</button>
+    </view>
+  </view>
+
   <!-- 搜索区域 -->
   <view class="search-bar">
     <view class="search-input-wrap" bindtap="onSearchTap">

@@ -4,6 +4,20 @@
   padding: 20rpx 30rpx 140rpx;
 }
 
+/* 服务类型标题 */
+.service-header {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.service-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ffffff;
+}
+
 .form-section {
   background: #ffffff;
   border-radius: 16rpx;
@@ -100,7 +114,7 @@
 .submit-btn {
   width: 100%;
   height: 96rpx;
-  background: #07c160;
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
   border: none;
   border-radius: 48rpx;
   color: #ffffff;
@@ -109,6 +123,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(255, 107, 53, 0.3);
 }
 
 .submit-btn::after {

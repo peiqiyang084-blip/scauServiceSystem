@@ -7,6 +7,7 @@ const addressService = require('../../../services/address.js')
 Page({
   data: {
     categoryId: null,
+    categoryName: '',
     formData: {
       orderNo: '',
       serviceFee: '',
@@ -21,7 +22,10 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ categoryId: options.categoryId })
+    this.setData({ 
+      categoryId: options.categoryId,
+      categoryName: options.name || '代取服务'
+    })
     this.loadDefaultAddress()
   },
 
@@ -62,36 +66,61 @@ Page({
   },
 
   /**
-   * 提交订单
+   * 接收选择的地址（从地址列表页回调）
    */
-  async submitOrder() {
-    const { formData, categoryId } = this.data
+  selectAddress(address) {
+    this.setData({
+      defaultAddress: address,
+      'formData.contactName': address.consignee,
+      'formData.phone': address.phone,
+      'formData.dormitoryAddress': `${address.provinceName}${address.cityName}${address.districtName}${address.detail}`
+    })
+  },
+
+  /**
+   * 提交订单（跳转到支付页面）
+   */
+  submitOrder() {
+    const { formData, categoryId, categoryName } = this.data
 
     // 表单验证
-    if (!formData.contactName || !formData.phone || !formData.dormitoryAddress || !formData.pickupLocation) {
-      wx.showToast({
-        title: '请填写完整信息',
-        icon: 'none'
-      })
+    if (!formData.contactName) {
+      wx.showToast({ title: '请填写联系人', icon: 'none' })
+      return
+    }
+    if (!formData.phone) {
+      wx.showToast({ title: '请填写联系电话', icon: 'none' })
+      return
+    }
+    if (!/^1[3-9]\d{9}$/.test(formData.phone)) {
+      wx.showToast({ title: '手机号格式不正确', icon: 'none' })
+      return
+    }
+    if (!formData.pickupLocation) {
+      wx.showToast({ title: '请填写取货地点', icon: 'none' })
+      return
+    }
+    if (!formData.dormitoryAddress) {
+      wx.showToast({ title: '请填写收货地址', icon: 'none' })
+      return
+    }
+    if (!formData.serviceFee) {
+      wx.showToast({ title: '请填写服务费用', icon: 'none' })
       return
     }
 
-    try {
-      await orderService.createOrder({
-        ...formData,
-        categoryId
-      })
-
-      wx.showToast({
-        title: '下单成功',
-        icon: 'success'
-      })
-
-      setTimeout(() => {
-        wx.navigateBack()
-      }, 1500)
-    } catch (error) {
-      console.error('下单失败:', error)
+    // 保存订单信息到本地存储，跳转到支付页面
+    const orderData = {
+      ...formData,
+      categoryId: parseInt(categoryId),
+      categoryName: categoryName
     }
+
+    wx.setStorageSync('pendingOrder', orderData)
+
+    // 跳转到支付页面
+    wx.navigateTo({
+      url: '/pages/order/payment/payment'
+    })
   }
 })

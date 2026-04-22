@@ -12,17 +12,40 @@ Page({
       { id: 3, name: '校园超市', icon: '/assets/icons/supermarket.png' },
       { id: 4, name: '小吃街', icon: '/assets/icons/snack.png' }
     ],
-    orderList: []
+    orderList: [],
+    isLogin: false,
+    showLoginTip: false
   },
 
   onLoad() {
-    // 检查登录状态（首次进入时不强制登录）
+    this.checkLoginStatus()
   },
 
   onShow() {
+    this.checkLoginStatus()
     if (auth.checkLogin()) {
       this.loadOrders()
     }
+  },
+
+  /**
+   * 检查登录状态
+   */
+  checkLoginStatus() {
+    const isLogin = auth.checkLogin()
+    this.setData({ 
+      isLogin,
+      showLoginTip: !isLogin
+    })
+  },
+
+  /**
+   * 去登录
+   */
+  goToLogin() {
+    wx.navigateTo({
+      url: '/pages/login/login'
+    })
   },
 
   /**

@@ -2,11 +2,6 @@
  * 认证工具
  */
 const config = require('../config/index.js')
-const http = require('./request.js')
-const mock = require('./mock.js')
-
-// Mock 模式自动登录
-const MOCK_MODE = true
 
 /**
  * 检查登录状态
@@ -27,7 +22,9 @@ function getUserInfo() {
  * 保存用户信息
  */
 function saveUserInfo(userInfo) {
-  wx.setStorageSync(config.tokenKey, userInfo.token)
+  if (userInfo.token) {
+    wx.setStorageSync(config.tokenKey, userInfo.token)
+  }
   wx.setStorageSync(config.userInfoKey, userInfo)
 }
 
@@ -40,26 +37,47 @@ function logout() {
 }
 
 /**
- * 微信登录
+ * 微信登录 - 获取用户信息
+ * 使用 wx.getUserProfile 获取用户头像和昵称
  */
-async function wxLogin() {
-  // Mock 模式
-  if (MOCK_MODE) {
-    const mockUser = mock.mockUserInfo
-    saveUserInfo(mockUser)
-    return mockUser
-  }
-
-  // 真实登录
-  try {
-    const { code } = await wx.login()
-    const userInfo = await http.post('/user/user/login', { code })
-    saveUserInfo(userInfo)
-    return userInfo
-  } catch (error) {
-    console.error('登录失败:', error)
-    throw error
-  }
+function wxLogin() {
+  return new Promise((resolve, reject) => {
+    // 获取微信用户信息
+    wx.getUserProfile({
+      desc: '用于完善用户资料',
+      success: (userRes) => {
+        console.log('获取用户信息成功:', userRes.userInfo)
+        
+        // 调用后端接口登录（Mock模式直接使用用户信息）
+        const userInfo = {
+          id: Date.now(),
+          nickname: userRes.userInfo.nickName,
+          avatar: userRes.userInfo.avatarUrl,
+          city: userRes.userInfo.city,
+          province: userRes.userInfo.province,
+          country: userRes.userInfo.country,
+          gender: userRes.userInfo.gender,
+          language: userRes.userInfo.language,
+          token: 'wx_token_' + Date.now()
+        }
+        
+        // 保存用户信息
+        saveUserInfo(userInfo)
+        resolve(userInfo)
+      },
+      fail: (err) => {
+        console.error('获取用户信息失败:', err)
+        // 用户拒绝授权，使用默认信息
+        if (err.errMsg && err.errMsg.includes('auth deny')) {
+          wx.showToast({
+            title: '您已拒绝授权',
+            icon: 'none'
+          })
+        }
+        reject(err)
+      }
+    })
+  })
 }
 
 module.exports = {

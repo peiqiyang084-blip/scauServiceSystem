@@ -1,4 +1,9 @@
 <view class="create-container">
+  <!-- 服务类型标题 -->
+  <view class="service-header">
+    <text class="service-name">{{categoryName}}</text>
+  </view>
+
   <!-- 基础信息 -->
   <view class="form-section">
     <view class="section-title">基础信息</view>

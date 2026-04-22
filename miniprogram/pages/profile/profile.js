@@ -7,7 +7,11 @@ const orderService = require('../../services/order.js')
 Page({
   data: {
     isLogin: false,
-    userInfo: {},
+    userInfo: {
+      avatar: '',
+      nickname: '',
+      id: ''
+    },
     orderStats: {
       pending: 0,
       processing: 0,
@@ -32,11 +36,18 @@ Page({
    */
   checkLoginStatus() {
     const loginStatus = auth.checkLogin()
-    const userInfo = auth.getUserInfo() || {}
+    const storedUserInfo = auth.getUserInfo() || {}
+    
+    // 确保用户信息字段正确映射
+    const userInfo = {
+      avatar: storedUserInfo.avatar || storedUserInfo.avatarUrl || '',
+      nickname: storedUserInfo.nickname || storedUserInfo.nickName || '用户',
+      id: storedUserInfo.id || ''
+    }
 
     this.setData({
       isLogin: loginStatus,
-      userInfo
+      userInfo: userInfo
     })
   },
 
@@ -139,7 +150,11 @@ Page({
           auth.logout()
           this.setData({
             isLogin: false,
-            userInfo: {},
+            userInfo: {
+              avatar: '',
+              nickname: '',
+              id: ''
+            },
             orderStats: {
               pending: 0,
               processing: 0,
