@@ -74,6 +74,8 @@ public class RunnerController {
         return Result.success(result);
     }
 
+    // ... existing code ...
+
     @PostMapping
     @ApiOperation("创建跑腿员")
     public Result<Runner> create(@RequestParam String number,
@@ -120,4 +122,13 @@ public class RunnerController {
             throw e;
         }
     }
+
+    @GetMapping("/available")
+    @ApiOperation("获取可接单的跑腿员列表")
+    public Result<java.util.List<Runner>> getAvailableRunners() {
+        log.info("获取可接单的跑腿员列表");
+        java.util.List<Runner> runners = runnerService.getAvailableRunners();
+        return Result.success(runners);
+    }
 }
+

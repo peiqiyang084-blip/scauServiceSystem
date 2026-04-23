@@ -54,4 +54,11 @@ public interface RunnerService {
      * @return
      */
     Runner create(RunnerCreateDTO createDTO, MultipartFile photo);
+
+    /**
+     * 获取可接单的跑腿员列表
+     * @return 可用跑腿员列表
+     */
+    java.util.List<Runner> getAvailableRunners();
 }
+

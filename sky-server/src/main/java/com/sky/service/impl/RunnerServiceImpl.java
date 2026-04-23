@@ -240,8 +240,15 @@ public class RunnerServiceImpl implements RunnerService {
         return idCard.matches(regex);
     }
 
+
     private boolean isValidPhone(String phone) {
         String regex = "^1[3-9]\\d{9}$";
         return phone.matches(regex);
+    }
+
+    @Override
+    public java.util.List<com.sky.entity.Runner> getAvailableRunners() {
+        log.info("查询可接单的跑腿员列表");
+        return runnerMapper.getAvailableRunners();
     }
 }

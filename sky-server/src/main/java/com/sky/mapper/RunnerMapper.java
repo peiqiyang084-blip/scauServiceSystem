@@ -99,13 +99,21 @@ public interface RunnerMapper {
      * @param yearPrefix 年份前缀，如 "2026"
      * @return 最大编号，如 "20260001"
      */
-// ... existing code ...
 
     String getMaxNumberByYear(@Param("yearPrefix") String yearPrefix);
+
 
     List<RunnerReportVO> getRunnerPerformanceStats(
             @Param("begin") java.time.LocalDateTime begin,
             @Param("end") java.time.LocalDateTime end
     );
 
+    /**
+     * 查询可接单的跑腿员列表
+     * @return 可用跑腿员列表
+     */
+    List<Runner> getAvailableRunners();
+
 }
+
+
