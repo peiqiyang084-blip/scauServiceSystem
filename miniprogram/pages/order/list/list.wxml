@@ -34,8 +34,8 @@
           <view class="order-category">
             <text class="category-name">{{item.categoryName}}</text>
           </view>
-          <view class="order-status" style="color: {{item.status === 0 ? '#FF9800' : item.status === 1 ? '#2196F3' : item.status === 2 ? '#4CAF50' : '#999'}}">
-            {{item.status === 0 ? '待接单' : item.status === 1 ? '进行中' : item.status === 2 ? '已完成' : '已取消'}}
+          <view class="order-status" style="color: {{item.status === 1 ? '#FF9800' : item.status === 2 ? '#2196F3' : item.status === 3 ? '#4CAF50' : '#999'}}">
+            {{item.status === 1 ? '待接单' : item.status === 2 ? '进行中' : item.status === 3 ? '已完成' : '已取消'}}
           </view>
         </view>
 
@@ -63,7 +63,7 @@
         <!-- 操作按钮 -->
         <view class="order-actions" catchtap="stopPropagation">
           <button 
-            wx:if="{{item.status === 0}}" 
+            wx:if="{{item.status === 1}}" 
             class="action-btn cancel-btn"
             catchtap="cancelOrder"
             data-id="{{item.id}}"

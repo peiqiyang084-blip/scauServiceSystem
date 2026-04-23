@@ -53,8 +53,8 @@ Page({
    */
   async loadOrders() {
     try {
-      const list = await orderService.getOrderList()
-      this.setData({ orderList: list || [] })
+      const result = await orderService.getOrderList()
+      this.setData({ orderList: result || [] })
     } catch (error) {
       console.error('加载订单失败:', error)
     }

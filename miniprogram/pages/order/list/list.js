@@ -3,14 +3,22 @@
  */
 const orderService = require('../../../services/order.js')
 
+// 分类映射
+const categoryMap = {
+  1: '快递代取',
+  2: '外卖代取',
+  3: '校园超市',
+  4: '小吃街'
+}
+
 Page({
   data: {
     tabs: [
       { label: '全部', value: null },
-      { label: '待接单', value: 0 },
-      { label: '进行中', value: 1 },
-      { label: '已完成', value: 2 },
-      { label: '已取消', value: 3 }
+      { label: '待接单', value: 1 },
+      { label: '进行中', value: 2 },
+      { label: '已完成', value: 3 },
+      { label: '已取消', value: 4 }
     ],
     activeTab: 0,
     activeValue: null,
@@ -74,11 +82,16 @@ Page({
 
     try {
       const currentPage = this.data.page
-      const result = await orderService.getHistoryOrders({
-        status: this.data.activeValue,
+      const params = {
         page: currentPage,
         pageSize: this.data.pageSize
-      })
+      }
+      // 只有明确指定了状态才传递 status 参数
+      if (this.data.activeValue !== null && this.data.activeValue !== undefined) {
+        params.status = this.data.activeValue
+      }
+      
+      const result = await orderService.getHistoryOrders(params)
 
       // 验证当前页码，防止竞态条件
       if (this.data.page !== currentPage) {
@@ -89,8 +102,14 @@ Page({
       const records = result.records || []
       const total = result.total || 0
 
+      // 将 categoryId 转换为 categoryName
+      const processedRecords = records.map(item => ({
+        ...item,
+        categoryName: categoryMap[item.categoryId] || '服务订单'
+      }))
+
       // 第一页直接替换，其他页追加
-      const newList = currentPage === 1 ? records : [...this.data.orderList, ...records]
+      const newList = currentPage === 1 ? processedRecords : [...this.data.orderList, ...processedRecords]
 
       this.setData({
         orderList: newList,

@@ -7,7 +7,8 @@ const auth = require('./utils/auth.js')
 App({
   globalData: {
     userInfo: null,
-    isLogin: false
+    isLogin: false,
+    baseUrl: 'http://localhost:8080'
   },
 
   onLaunch() {

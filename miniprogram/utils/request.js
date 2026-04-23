@@ -5,8 +5,8 @@
 const config = require('../config/index.js')
 const mock = require('./mock.js')
 
-// 是否启用 Mock 模式（设为 true 则使用本地模拟数据）
-const MOCK_MODE = true
+// 是否启用 Mock 模式（设为 false 则调用真实后端 API）
+const MOCK_MODE = false
 
 /**
  * 解析 Mock API 路径，返回对应的模拟数据
@@ -137,7 +137,8 @@ function request(options) {
       data: options.data || {},
       header: {
         'Content-Type': 'application/json',
-        ...(token && { [config.tokenKey]: token }),
+        // 后端 Token 名称为 authentication
+        ...(token && { 'authentication': token }),
         ...options.header
       },
       timeout: config.timeout,

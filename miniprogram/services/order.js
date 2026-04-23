@@ -14,7 +14,9 @@ function createOrder(data) {
  * 查询订单列表（按分类）
  */
 function getOrderList(categoryId) {
-  return http.get('/user/serviceOrder/list', { categoryId })
+  // 只有传入有效 categoryId 时才传递
+  const data = categoryId ? { categoryId } : {}
+  return http.get('/user/serviceOrder/list', data)
 }
 
 /**
